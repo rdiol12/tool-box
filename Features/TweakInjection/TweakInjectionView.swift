@@ -1,4 +1,5 @@
 import SwiftUI
+import CommonCrypto
 
 struct TweakInjectionView: View {
     @StateObject private var injector = TweakInjector()

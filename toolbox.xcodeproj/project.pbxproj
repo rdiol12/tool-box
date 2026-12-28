@@ -955,6 +955,7 @@
 		CFDF026FB6CEC48CD18745F3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/Headers/UIImage+Private.h"; sourceTree = "<group>"; };
 		155524F3FE333E9F6E21B93C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/Headers/UITabBarItem.h"; sourceTree = "<group>"; };
 		56BC609B5FC6DAAF9A8594E2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/Headers/UIView+Private.h"; sourceTree = "<group>"; };
+		7AC5E47BDEF2BBE805A9227A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/Headers/ZebraKeys.private.h"; sourceTree = "<group>"; };
 		6127E7325D88C1DADDFDE659 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/Headers/spawn.h"; sourceTree = "<group>"; };
 		3D6DB82A07013901C77DFA6D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Zebra/JSONParsing/ZBCanisterDownloadIngests.h"; sourceTree = "<group>"; };
 		FADC51765C0270D2791521B8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Zebra/JSONParsing/ZBCanisterDownloadIngests.m"; sourceTree = "<group>"; };
@@ -1759,6 +1760,7 @@
 			CFDF026FB6CEC48CD18745F3,
 			155524F3FE333E9F6E21B93C,
 			56BC609B5FC6DAAF9A8594E2,
+			7AC5E47BDEF2BBE805A9227A,
 			6127E7325D88C1DADDFDE659,
 			3D6DB82A07013901C77DFA6D,
 			FADC51765C0270D2791521B8,

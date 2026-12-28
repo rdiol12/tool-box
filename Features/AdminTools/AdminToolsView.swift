@@ -6,7 +6,7 @@ struct AdminToolsView: View {
             Section("System") {
                 FeatureRow(icon: "cpu", title: "System Info",
                            subtitle: "Device, kernel, memory, storage",
-                           destination: AnyView(SystemInfoView()))
+                           destination: AnyView(ToolboxSystemInfoView()))
                 FeatureRow(icon: "list.bullet.rectangle", title: "Process Manager",
                            subtitle: "View & manage running processes",
                            destination: AnyView(ProcessManagerView()))
@@ -63,7 +63,7 @@ struct AdminToolsView: View {
 
 // MARK: – System Info
 
-struct SystemInfoView: View {
+struct ToolboxSystemInfoView: View {
     @EnvironmentObject var exploit: ExploitManager
 
     var body: some View {
@@ -246,7 +246,7 @@ struct SystemLogView: View {
 
 // MARK: – Plist Browser
 
-struct PlistBrowserView: View {
+struct ToolboxPlistBrowserView: View {
     @State private var path = "/var/mobile/Library/Preferences"
 
     let commonPlists = [
@@ -259,7 +259,7 @@ struct PlistBrowserView: View {
         List {
             Section("Quick Access") {
                 ForEach(commonPlists, id: \.0) { path, label in
-                    NavigationLink(destination: PlistDirectoryView(path: path)) {
+                    NavigationLink(destination: ToolboxPlistDirectoryView(path: path)) {
                         Label(label, systemImage: "folder")
                     }
                 }
@@ -269,7 +269,7 @@ struct PlistBrowserView: View {
                 HStack {
                     TextField("/var/mobile/...", text: $path)
                         .font(.system(.caption, design: .monospaced))
-                    NavigationLink(destination: PlistDirectoryView(path: path)) {
+                    NavigationLink(destination: ToolboxPlistDirectoryView(path: path)) {
                         Image(systemName: "arrow.right.circle")
                     }
                 }
@@ -279,7 +279,7 @@ struct PlistBrowserView: View {
     }
 }
 
-struct PlistDirectoryView: View {
+struct ToolboxPlistDirectoryView: View {
     let path: String
     @State private var files: [String] = []
 
@@ -299,7 +299,7 @@ struct PlistDirectoryView: View {
     }
 }
 
-struct PlistEditorView: View {
+struct ToolboxPlistEditorView: View {
     let path: String
     @State private var content = ""
 

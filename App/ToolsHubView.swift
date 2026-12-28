@@ -7,13 +7,13 @@ struct ToolsHubView: View {
             List {
                 Section("System") {
                     FeatureRow(icon: "cpu", title: "System Info", subtitle: "Device, kernel, memory",
-                               destination: AnyView(SystemInfoView()))
+                               destination: AnyView(ToolboxSystemInfoView()))
                     FeatureRow(icon: "list.bullet.rectangle", title: "Processes", subtitle: "Running processes",
                                destination: AnyView(ProcessManagerView()))
                     FeatureRow(icon: "doc.text.magnifyingglass", title: "System Log", subtitle: "Live syslog stream",
                                destination: AnyView(SystemLogView()))
                     FeatureRow(icon: "doc.text", title: "Plist Editor", subtitle: "Browse & edit plists",
-                               destination: AnyView(PlistBrowserView()))
+                               destination: AnyView(ToolboxPlistBrowserView()))
                     FeatureRow(icon: "gearshape.2", title: "MobileGestalt", subtitle: "Device feature flags",
                                destination: AnyView(MobileGestaltView()))
                 }
