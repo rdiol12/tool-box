@@ -41,7 +41,10 @@ HEADER_SEARCH_PATHS = [
     '"$(SRCROOT)/Zebra/JSONParsing"',
     '"$(SRCROOT)/Zebra/Keychain"',
     '"$(SRCROOT)/Bridge"',
+    '"$(SRCROOT)/Hooking"',
     '"$(SRCROOT)/tweaks"',
+    '"$(SRCROOT)/Core"',
+    '"$(SRCROOT)/Core/cyanide_home"',
 ]
 
 def make_id(seed):
