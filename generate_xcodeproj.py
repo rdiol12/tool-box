@@ -61,9 +61,19 @@ def should_skip(rel_path):
 
 def collect_files(root):
     sources, resources, headers = [], [], []
+    xcassets_found = set()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith('.') and '.xcodeproj' not in d]
         rel_dir = os.path.relpath(dirpath, root)
+        # Skip anything inside .xcassets, .lproj within Zebra (use ours), storyboards/xibs dirs
+        if '.xcassets' in rel_dir:
+            # Record the xcassets root directory, skip individual files
+            parts = rel_dir.split('/')
+            xc_idx = next((i for i, p in enumerate(parts) if p.endswith('.xcassets')), None)
+            if xc_idx is not None:
+                xc_path = '/'.join(parts[:xc_idx+1])
+                xcassets_found.add(xc_path)
+            continue
         for f in sorted(filenames):
             rel = os.path.join(rel_dir, f) if rel_dir != '.' else f
             if should_skip(rel):
@@ -73,25 +83,16 @@ def collect_files(root):
                 sources.append(rel)
             elif ext == '.h':
                 headers.append(rel)
-            elif ext in ('.storyboard', '.xib', '.strings', '.png', '.jpg', '.jpeg', '.pdf',
-                         '.json', '.hwx', '.xcassets', '.pack', '.list'):
+            elif ext in ('.storyboard', '.xib', '.strings', '.hwx', '.pack', '.list'):
+                resources.append(rel)
+            elif ext in ('.png', '.jpg', '.jpeg') and '.xcassets' not in rel:
                 resources.append(rel)
             elif ext == '.entitlements':
-                pass  # handled separately
-    # Deduplicate xcassets - add directory not individual files
-    xcassets = set()
-    final_resources = []
-    for r in resources:
-        parts = r.split('/')
-        xc_idx = next((i for i, p in enumerate(parts) if p.endswith('.xcassets')), None)
-        if xc_idx is not None:
-            xc_path = '/'.join(parts[:xc_idx+1])
-            if xc_path not in xcassets:
-                xcassets.add(xc_path)
-                final_resources.append(xc_path)
-        else:
-            final_resources.append(r)
-    return sources, final_resources, headers
+                pass
+    # Add xcassets as folder references (one entry per .xcassets dir)
+    for xc in sorted(xcassets_found):
+        resources.append(xc)
+    return sources, resources, headers
 
 def file_type(path):
     ext = os.path.splitext(path)[1].lower()
@@ -259,7 +260,11 @@ def gen_project(root):
 \t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;
 \t\t\t\tCOPY_PHASE_STRIP = NO;
 \t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;
-\t\t\t\tGCC_WARN_UNINITIALIZED_AUTOS = YES;
+\t\t\t\tGCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+\t\t\t\tGCC_WARN_ABOUT_RETURN_TYPE = YES;
+\t\t\t\tGCC_NO_COMMON_BLOCKS = YES;
+\t\t\t\tCLANG_WARN_UNREACHABLE_CODE = YES;
+\t\t\t\tCLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 \t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};
 \t\t\t\tSDKROOT = iphoneos;
 \t\t\t\tHEADER_SEARCH_PATHS = ({hsp});

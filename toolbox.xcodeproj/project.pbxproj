@@ -417,8 +417,6 @@
 		919AD7105902926A44C9B85C = {isa = PBXBuildFile; fileRef = 49E46617D7BF1FFF3C7C8ABD; };
 		02DBF079A74E3BF7D6F0A5BA = {isa = PBXBuildFile; fileRef = 98414038A7F83F87AE541B5E; };
 		104258271FA65C5872F270BC = {isa = PBXBuildFile; fileRef = 0932A3F5ADBF3178CEEB8B2B; };
-		A3E8BEEEBCE11FB0C03644B3 = {isa = PBXBuildFile; fileRef = 5B92BD306240711DE7100FE1; };
-		84A47CD3BD33409F2A605EE3 = {isa = PBXBuildFile; fileRef = DD5DE992462795074A13277C; };
 		1B4E2779CD1039BAFD34F47F = {isa = PBXBuildFile; fileRef = 4C80BDEBAE1F4A8AA9AC0C89; };
 		7373AD2D577B0C847360E1E1 = {isa = PBXBuildFile; fileRef = BC6079C2E70D6B4DF8103D27; };
 		689DE308271481D55B4605AF = {isa = PBXBuildFile; fileRef = 8F4744056A840DC674BCA203; };
@@ -482,9 +480,7 @@
 		74F6180DFAFD6B1293DA52AE = {isa = PBXBuildFile; fileRef = 909A2ABC5DEFC27D340F6D38; };
 		CE227C5A588955CB1EE82F4A = {isa = PBXBuildFile; fileRef = 7853A95B26C032C7043BBCA5; };
 		1BB3567447A98F294688B7F9 = {isa = PBXBuildFile; fileRef = 8DF90B60AEE856A3E815BEDE; };
-		055E665D2294A86CD5E6CA8D = {isa = PBXBuildFile; fileRef = C44C9D4D27742997EB5B7257; };
 		4DEBAF10531C4335A23CE195 = {isa = PBXBuildFile; fileRef = 24C735A8E287261C4208FD95; };
-		8E7434CAFC096DAE75BDF040 = {isa = PBXBuildFile; fileRef = B0DD9C1B4FCE69BCFDA22071; };
 		585ECE726DCDB8A0A5F26991 = {isa = PBXBuildFile; fileRef = BC8951D0EC2954AE698650E3; };
 		EE8C432800AEB79F30C6D83E = {isa = PBXBuildFile; fileRef = 5E35DDECFB0074F95B33D8D6; };
 		674E460778FD9CBBEE693A17 = {isa = PBXBuildFile; fileRef = D1C29801EC794EA7E052C24D; };
@@ -911,8 +907,6 @@
 		7A346C9EA74E7C834ABB3782 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/TweakFilter/TweakFilter.h"; sourceTree = "<group>"; };
 		5A385A695C5FE60AA6550ACD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/TweakFilter/TweakFilter.m"; sourceTree = "<group>"; };
 		FD75F0CC819B11E6C359F0DD = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/Themes/ThemeManager.swift"; sourceTree = "<group>"; };
-		5B92BD306240711DE7100FE1 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Zebra/AppIcon60x60@2x.png"; sourceTree = "<group>"; };
-		DD5DE992462795074A13277C = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Zebra/AppIcon60x60@3x.png"; sourceTree = "<group>"; };
 		4C80BDEBAE1F4A8AA9AC0C89 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Zebra/Assets.xcassets"; sourceTree = "<group>"; };
 		BC6079C2E70D6B4DF8103D27 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/Base.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		8F4744056A840DC674BCA203 = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = "Zebra/Base.lproj/LaunchScreen.storyboard"; sourceTree = "<group>"; };
@@ -1203,9 +1197,7 @@
 		909A2ABC5DEFC27D340F6D38 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/tr.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		7853A95B26C032C7043BBCA5 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/vi.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		8DF90B60AEE856A3E815BEDE = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/zh-HK.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		C44C9D4D27742997EB5B7257 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		24C735A8E287261C4208FD95 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/zh-Hant-HK.lproj/Localizable.strings"; sourceTree = "<group>"; };
-		B0DD9C1B4FCE69BCFDA22071 = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Zebra/zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		0452099EE2455ECDD44C9C4E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "kexploit/TaskRop/RemoteCall.h"; sourceTree = "<group>"; };
 		E4AB3270B64D424448383952 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "kexploit/TaskRop/RemoteCall.m"; sourceTree = "<group>"; };
 		FEF1CA13A94B86894EBD149F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "kexploit/TaskRop/exc.h"; sourceTree = "<group>"; };
@@ -1732,8 +1724,6 @@
 			FD75F0CC819B11E6C359F0DD,
 		); path = "UI"; sourceTree = "<group>"; };
 		57CC838EBB20C56A28A15E47 = { isa = PBXGroup; children = (
-			5B92BD306240711DE7100FE1,
-			DD5DE992462795074A13277C,
 			4C80BDEBAE1F4A8AA9AC0C89,
 			BC6079C2E70D6B4DF8103D27,
 			8F4744056A840DC674BCA203,
@@ -2024,9 +2014,7 @@
 			909A2ABC5DEFC27D340F6D38,
 			7853A95B26C032C7043BBCA5,
 			8DF90B60AEE856A3E815BEDE,
-			C44C9D4D27742997EB5B7257,
 			24C735A8E287261C4208FD95,
-			B0DD9C1B4FCE69BCFDA22071,
 		); path = "Zebra"; sourceTree = "<group>"; };
 		559B90D068BC23C0AC6D92FB = { isa = PBXGroup; children = (
 			0452099EE2455ECDD44C9C4E,
@@ -2549,8 +2537,6 @@
 			919AD7105902926A44C9B85C,
 			02DBF079A74E3BF7D6F0A5BA,
 			104258271FA65C5872F270BC,
-			A3E8BEEEBCE11FB0C03644B3,
-			84A47CD3BD33409F2A605EE3,
 			1B4E2779CD1039BAFD34F47F,
 			7373AD2D577B0C847360E1E1,
 			689DE308271481D55B4605AF,
@@ -2614,9 +2600,7 @@
 			74F6180DFAFD6B1293DA52AE,
 			CE227C5A588955CB1EE82F4A,
 			1BB3567447A98F294688B7F9,
-			055E665D2294A86CD5E6CA8D,
 			4DEBAF10531C4335A23CE195,
-			8E7434CAFC096DAE75BDF040,
 			585ECE726DCDB8A0A5F26991,
 			EE8C432800AEB79F30C6D83E,
 			674E460778FD9CBBEE693A17,
@@ -2659,7 +2643,11 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				HEADER_SEARCH_PATHS = ("$(SRCROOT)/kexploit" "$(SRCROOT)/kexploit/pe" "$(SRCROOT)/kexploit/TaskRop" "$(SRCROOT)/kexploit/terminus_runtime" "$(SRCROOT)/Zebra" "$(SRCROOT)/Zebra/Headers" "$(SRCROOT)/Zebra/Headers/SDWebImage" "$(SRCROOT)/Zebra/Parsel" "$(SRCROOT)/Zebra/Extensions" "$(SRCROOT)/Zebra/Database" "$(SRCROOT)/Zebra/Downloads" "$(SRCROOT)/Zebra/Console" "$(SRCROOT)/Zebra/Queue" "$(SRCROOT)/Zebra/Theme" "$(SRCROOT)/Zebra/Tabs" "$(SRCROOT)/Zebra/Tabs/Home" "$(SRCROOT)/Zebra/Tabs/Sources" "$(SRCROOT)/Zebra/Tabs/Packages" "$(SRCROOT)/Zebra/Tabs/Search" "$(SRCROOT)/Zebra/Tabs/Changes" "$(SRCROOT)/Zebra/JSONParsing" "$(SRCROOT)/Zebra/Keychain" "$(SRCROOT)/Bridge" "$(SRCROOT)/Hooking" "$(SRCROOT)/tweaks" "$(SRCROOT)/Core" "$(SRCROOT)/Core/cyanide_home");
@@ -2678,7 +2666,11 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				HEADER_SEARCH_PATHS = ("$(SRCROOT)/kexploit" "$(SRCROOT)/kexploit/pe" "$(SRCROOT)/kexploit/TaskRop" "$(SRCROOT)/kexploit/terminus_runtime" "$(SRCROOT)/Zebra" "$(SRCROOT)/Zebra/Headers" "$(SRCROOT)/Zebra/Headers/SDWebImage" "$(SRCROOT)/Zebra/Parsel" "$(SRCROOT)/Zebra/Extensions" "$(SRCROOT)/Zebra/Database" "$(SRCROOT)/Zebra/Downloads" "$(SRCROOT)/Zebra/Console" "$(SRCROOT)/Zebra/Queue" "$(SRCROOT)/Zebra/Theme" "$(SRCROOT)/Zebra/Tabs" "$(SRCROOT)/Zebra/Tabs/Home" "$(SRCROOT)/Zebra/Tabs/Sources" "$(SRCROOT)/Zebra/Tabs/Packages" "$(SRCROOT)/Zebra/Tabs/Search" "$(SRCROOT)/Zebra/Tabs/Changes" "$(SRCROOT)/Zebra/JSONParsing" "$(SRCROOT)/Zebra/Keychain" "$(SRCROOT)/Bridge" "$(SRCROOT)/Hooking" "$(SRCROOT)/tweaks" "$(SRCROOT)/Core" "$(SRCROOT)/Core/cyanide_home");
