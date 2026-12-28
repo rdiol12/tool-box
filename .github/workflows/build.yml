@@ -1,0 +1,176 @@
+name: Build & Release IPA
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Create GitHub release'
+        required: false
+        default: 'true'
+        type: boolean
+
+env:
+  APP_NAME: toolbox
+  SCHEME: toolbox
+  PROJECT: toolbox.xcodeproj
+
+jobs:
+  build:
+    runs-on: macos-15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          set -e
+          mkdir -p build
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            -destination 'generic/platform=iOS' \
+            clean build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            CODE_SIGNING_ALLOWED="NO" \
+            DEVELOPMENT_TEAM="" \
+            PRODUCT_BUNDLE_IDENTIFIER="com.toolbox.app"
+
+      - name: Package IPA
+        run: |
+          set -e
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/$APP_NAME.app"
+
+          # Strip any leftover signing
+          if [ -d "$APP_PATH/_CodeSignature" ]; then
+            rm -rf "$APP_PATH/_CodeSignature"
+          fi
+          if [ -f "$APP_PATH/embedded.mobileprovision" ]; then
+            rm -f "$APP_PATH/embedded.mobileprovision"
+          fi
+
+          # Apply entitlements
+          cp Config/toolbox.entitlements "$APP_PATH/toolbox.entitlements"
+          /usr/bin/ldid -SConfig/toolbox.entitlements "$APP_PATH/$APP_NAME" 2>/dev/null || true
+
+          # Package
+          mkdir -p staging/Payload
+          cp -r "$APP_PATH" staging/Payload/
+          cd staging
+          zip -r9 "../$APP_NAME.ipa" Payload
+          cd ..
+
+          # SHA256
+          shasum -a 256 "$APP_NAME.ipa" > "$APP_NAME.ipa.sha256"
+
+          echo "IPA_PATH=$APP_NAME.ipa" >> $GITHUB_ENV
+          echo "SHA_PATH=$APP_NAME.ipa.sha256" >> $GITHUB_ENV
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-ipa
+          path: |
+            ${{ env.APP_NAME }}.ipa
+            ${{ env.APP_NAME }}.ipa.sha256
+
+      - name: Get version
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release == 'true'
+        id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v$(date +%Y%m%d.%H%M)" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Toolbox ${{ steps.version.outputs.tag }}"
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.tag, 'alpha') || contains(steps.version.outputs.tag, 'beta') }}
+          generate_release_notes: true
+          files: |
+            ${{ env.APP_NAME }}.ipa
+            ${{ env.APP_NAME }}.ipa.sha256
+          body: |
+            ## iOS Toolbox ${{ steps.version.outputs.tag }}
+
+            **Full-featured iOS system toolkit built on lara-f2's ANE F2 kernel R/W.**
+
+            iOS 27.0 – 27.2.1 · Unsigned IPA (sideload with TrollStore / AltStore / kernel R/W trust cache patch)
+
+            ### Install
+            1. Download `toolbox.ipa`
+            2. Sideload via TrollStore, AltStore, or any signer
+            3. Or with kernel R/W already active: patch trust cache and install unsigned
+
+            ### Verify
+            ```
+            shasum -a 256 -c toolbox.ipa.sha256
+            ```
+
+  build-debug:
+    runs-on: macos-15
+    if: github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+
+      - name: Build Debug
+        run: |
+          set -e
+          mkdir -p build
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -derivedDataPath build/DerivedData \
+            -destination 'generic/platform=iOS' \
+            clean build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            CODE_SIGNING_ALLOWED="NO"
+
+      - name: Package Debug IPA
+        run: |
+          set -e
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/$APP_NAME.app"
+          rm -rf "$APP_PATH/_CodeSignature" "$APP_PATH/embedded.mobileprovision" 2>/dev/null || true
+          mkdir -p staging/Payload
+          cp -r "$APP_PATH" staging/Payload/
+          cd staging
+          zip -r9 "../$APP_NAME.debug.ipa" Payload
+
+      - name: Upload Debug IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-debug-ipa
+          path: ${{ env.APP_NAME }}.debug.ipa
