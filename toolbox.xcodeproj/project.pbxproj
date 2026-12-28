@@ -272,6 +272,13 @@
 		0AE8E873977AC187DD0B9CAB = {isa = PBXBuildFile; fileRef = F67D9DA98EA34C5FEBE22999; };
 		6B3413E26BEE5881DCA3DB11 = {isa = PBXBuildFile; fileRef = D5A3E7DD9EFCD224EF6FF58D; };
 		AA142CF385C01279E1E70C28 = {isa = PBXBuildFile; fileRef = E2B781F2B26F24F040D2631E; };
+		7E5293DDF93901C16AC82F86 = {isa = PBXBuildFile; fileRef = A363D94AFD6F2B91C25B19C8; };
+		E8409CDAF7F0CF86C2915039 = {isa = PBXBuildFile; fileRef = 93943D56028F5F9C717F674B; };
+		E92CCA3E084286D06CB50718 = {isa = PBXBuildFile; fileRef = DD2D9FAD88365BF7396720C3; };
+		504510F01B416755C8137A58 = {isa = PBXBuildFile; fileRef = 9B453EA549F06421F0988FAC; };
+		456B356F10141666078123B0 = {isa = PBXBuildFile; fileRef = CC9B1B6E4A540A1E9F272A7D; };
+		2F318C08CCED6F6DCDDB300F = {isa = PBXBuildFile; fileRef = F7DBCD7A81B3D5ED72D1FC99; };
+		C5DC2FD623790C53D99E47F1 = {isa = PBXBuildFile; fileRef = 5A385A695C5FE60AA6550ACD; };
 		554BD56C6F877C9B0F376B8E = {isa = PBXBuildFile; fileRef = FD75F0CC819B11E6C359F0DD; };
 		DC6ACD534D6457AEBAE46F5F = {isa = PBXBuildFile; fileRef = 82B9BE06D9B844AEF76004BF; };
 		C6951E57D2569DDC7A5E8EDE = {isa = PBXBuildFile; fileRef = 0F63F6050796F3005E23C270; };
@@ -890,6 +897,19 @@
 		49E46617D7BF1FFF3C7C8ABD = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Resources/en.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		98414038A7F83F87AE541B5E = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Resources/zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		0932A3F5ADBF3178CEEB8B2B = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; path = "Resources/zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		6B73B90A57D51142C21B4EFF = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/AppList/AppList.h"; sourceTree = "<group>"; };
+		A363D94AFD6F2B91C25B19C8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/AppList/AppList.m"; sourceTree = "<group>"; };
+		394F7722991F9EB7F1299CEE = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/CepheiStub/Cephei.h"; sourceTree = "<group>"; };
+		93943D56028F5F9C717F674B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/CepheiStub/Cephei.m"; sourceTree = "<group>"; };
+		53311994DE5EB2FBE716BB84 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/IPC/libMRYIPC.h"; sourceTree = "<group>"; };
+		DD2D9FAD88365BF7396720C3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/IPC/libMRYIPC.m"; sourceTree = "<group>"; };
+		A217FAEDE94E9671BE1C3218 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/PreferenceLoader/PreferenceLoader.h"; sourceTree = "<group>"; };
+		9B453EA549F06421F0988FAC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/PreferenceLoader/PreferenceLoader.m"; sourceTree = "<group>"; };
+		CB349D005F51AC31D8763324 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/RocketBootstrap/rocketbootstrap.h"; sourceTree = "<group>"; };
+		CC9B1B6E4A540A1E9F272A7D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/RocketBootstrap/rocketbootstrap.m"; sourceTree = "<group>"; };
+		F7DBCD7A81B3D5ED72D1FC99 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TweakCompat/TweakFilter/TweakDaemon.swift"; sourceTree = "<group>"; };
+		7A346C9EA74E7C834ABB3782 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TweakCompat/TweakFilter/TweakFilter.h"; sourceTree = "<group>"; };
+		5A385A695C5FE60AA6550ACD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TweakCompat/TweakFilter/TweakFilter.m"; sourceTree = "<group>"; };
 		FD75F0CC819B11E6C359F0DD = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/Themes/ThemeManager.swift"; sourceTree = "<group>"; };
 		5B92BD306240711DE7100FE1 = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Zebra/AppIcon60x60@2x.png"; sourceTree = "<group>"; };
 		DD5DE992462795074A13277C = {isa = PBXFileReference; lastKnownFileType = image.png; path = "Zebra/AppIcon60x60@3x.png"; sourceTree = "<group>"; };
@@ -1300,6 +1320,7 @@
 				3D33A5F67F66AE978D4BCD85,
 				6B820F34BFE3A104C91CF6DE,
 				45B877375D6D6297BAAF2860,
+				900AED888B909B50935AE874,
 				0EAB7458B5E343B5ED95EE6F,
 				57CC838EBB20C56A28A15E47,
 				559B90D068BC23C0AC6D92FB,
@@ -1692,6 +1713,21 @@
 			98414038A7F83F87AE541B5E,
 			0932A3F5ADBF3178CEEB8B2B,
 		); path = "Resources"; sourceTree = "<group>"; };
+		900AED888B909B50935AE874 = { isa = PBXGroup; children = (
+			6B73B90A57D51142C21B4EFF,
+			A363D94AFD6F2B91C25B19C8,
+			394F7722991F9EB7F1299CEE,
+			93943D56028F5F9C717F674B,
+			53311994DE5EB2FBE716BB84,
+			DD2D9FAD88365BF7396720C3,
+			A217FAEDE94E9671BE1C3218,
+			9B453EA549F06421F0988FAC,
+			CB349D005F51AC31D8763324,
+			CC9B1B6E4A540A1E9F272A7D,
+			F7DBCD7A81B3D5ED72D1FC99,
+			7A346C9EA74E7C834ABB3782,
+			5A385A695C5FE60AA6550ACD,
+		); path = "TweakCompat"; sourceTree = "<group>"; };
 		0EAB7458B5E343B5ED95EE6F = { isa = PBXGroup; children = (
 			FD75F0CC819B11E6C359F0DD,
 		); path = "UI"; sourceTree = "<group>"; };
@@ -2364,6 +2400,13 @@
 			0AE8E873977AC187DD0B9CAB,
 			6B3413E26BEE5881DCA3DB11,
 			AA142CF385C01279E1E70C28,
+			7E5293DDF93901C16AC82F86,
+			E8409CDAF7F0CF86C2915039,
+			E92CCA3E084286D06CB50718,
+			504510F01B416755C8137A58,
+			456B356F10141666078123B0,
+			2F318C08CCED6F6DCDDB300F,
+			C5DC2FD623790C53D99E47F1,
 			554BD56C6F877C9B0F376B8E,
 			DC6ACD534D6457AEBAE46F5F,
 			C6951E57D2569DDC7A5E8EDE,
