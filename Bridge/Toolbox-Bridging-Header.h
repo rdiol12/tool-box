@@ -38,6 +38,10 @@ bool ch_remote_session_is_broken(void);
 
 #import <zlib.h>
 
+// Zebra Package Manager
+#import "ZBAppDelegate.h"
+#import "ZBTabBarController.h"
+
 long findcachedataoff(const char *mgkey);
 void LaraClearIconCache(void);
 

@@ -81,6 +81,13 @@ struct ToolsHubView: View {
                                subtitle: "Prevent app killing", destination: AnyView(BackgroundKeepAliveView()))
                 }
 
+                Section("Package Manager & Tweaks") {
+                    FeatureRow(icon: "shippingbox.fill", title: "Zebra", subtitle: "Full package manager (Cydia/Sileo repos)",
+                               destination: AnyView(ZebraPackageManagerView()))
+                    FeatureRow(icon: "syringe", title: "Tweak Injection", subtitle: "Inject dylibs, trust cache, manage tweaks",
+                               destination: AnyView(TweakInjectionView()))
+                }
+
                 Section("Maintenance") {
                     FeatureRow(icon: "arrow.clockwise", title: "OTA Control", subtitle: "Block/unblock updates",
                                destination: AnyView(OTAControlView()))
