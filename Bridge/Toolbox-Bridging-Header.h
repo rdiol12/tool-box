@@ -42,6 +42,10 @@ bool ch_remote_session_is_broken(void);
 #import "ZBAppDelegate.h"
 #import "ZBTabBarController.h"
 
+// Hooking framework (Substrate compatibility)
+#import "fishhook.h"
+#import "substrate.h"
+
 long findcachedataoff(const char *mgkey);
 void LaraClearIconCache(void);
 

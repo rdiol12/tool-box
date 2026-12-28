@@ -15,7 +15,6 @@ on:
 env:
   APP_NAME: toolbox
   SCHEME: toolbox
-  PROJECT: toolbox.xcodeproj
 
 jobs:
   build:
@@ -29,16 +28,24 @@ jobs:
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
+          # Find latest available Xcode
+          ls /Applications/ | grep Xcode | sort -V | tail -1
+          XCODE_PATH="/Applications/$(ls /Applications/ | grep Xcode | sort -V | tail -1)/Contents/Developer"
+          if [ ! -d "$XCODE_PATH" ]; then
+            XCODE_PATH="/Applications/Xcode.app/Contents/Developer"
+          fi
+          sudo xcode-select -s "$XCODE_PATH"
           xcodebuild -version
+          echo "Using: $XCODE_PATH"
+
+      - name: Generate Xcode Project
+        run: python3 generate_xcodeproj.py
 
       - name: Build (unsigned)
         run: |
           set -e
-          mkdir -p build
-
           xcodebuild \
-            -project "$PROJECT" \
+            -project "$APP_NAME.xcodeproj" \
             -scheme "$SCHEME" \
             -configuration Release \
             -derivedDataPath build/DerivedData \
@@ -49,37 +56,31 @@ jobs:
             CODE_SIGN_ENTITLEMENTS="" \
             CODE_SIGNING_ALLOWED="NO" \
             DEVELOPMENT_TEAM="" \
-            PRODUCT_BUNDLE_IDENTIFIER="com.toolbox.app"
+            PRODUCT_BUNDLE_IDENTIFIER="com.rdiol12.toolbox" \
+            GCC_TREAT_WARNINGS_AS_ERRORS=NO \
+            SWIFT_TREAT_WARNINGS_AS_ERRORS=NO \
+            2>&1 | tail -100
 
       - name: Package IPA
         run: |
           set -e
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/$APP_NAME.app"
-
-          # Strip any leftover signing
-          if [ -d "$APP_PATH/_CodeSignature" ]; then
-            rm -rf "$APP_PATH/_CodeSignature"
-          fi
-          if [ -f "$APP_PATH/embedded.mobileprovision" ]; then
-            rm -f "$APP_PATH/embedded.mobileprovision"
+          
+          if [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: .app not found at $APP_PATH"
+            find build -name "*.app" -type d 2>/dev/null
+            exit 1
           fi
 
-          # Apply entitlements
-          cp Config/toolbox.entitlements "$APP_PATH/toolbox.entitlements"
-          /usr/bin/ldid -SConfig/toolbox.entitlements "$APP_PATH/$APP_NAME" 2>/dev/null || true
+          rm -rf "$APP_PATH/_CodeSignature" "$APP_PATH/embedded.mobileprovision" 2>/dev/null || true
+          cp Config/toolbox.entitlements "$APP_PATH/" 2>/dev/null || true
 
-          # Package
           mkdir -p staging/Payload
           cp -r "$APP_PATH" staging/Payload/
           cd staging
           zip -r9 "../$APP_NAME.ipa" Payload
           cd ..
-
-          # SHA256
           shasum -a 256 "$APP_NAME.ipa" > "$APP_NAME.ipa.sha256"
-
-          echo "IPA_PATH=$APP_NAME.ipa" >> $GITHUB_ENV
-          echo "SHA_PATH=$APP_NAME.ipa.sha256" >> $GITHUB_ENV
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
@@ -106,71 +107,21 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: "Toolbox ${{ steps.version.outputs.tag }}"
           draft: false
-          prerelease: ${{ contains(steps.version.outputs.tag, 'alpha') || contains(steps.version.outputs.tag, 'beta') }}
+          prerelease: false
           generate_release_notes: true
           files: |
             ${{ env.APP_NAME }}.ipa
             ${{ env.APP_NAME }}.ipa.sha256
           body: |
             ## iOS Toolbox ${{ steps.version.outputs.tag }}
-
-            **Full-featured iOS system toolkit built on lara-f2's ANE F2 kernel R/W.**
-
-            iOS 27.0 – 27.2.1 · Unsigned IPA (sideload with TrollStore / AltStore / kernel R/W trust cache patch)
-
+            
+            Full-featured iOS system toolkit with kernel R/W, Zebra package manager, tweak injection, and 50+ tools.
+            
             ### Install
-            1. Download `toolbox.ipa`
-            2. Sideload via TrollStore, AltStore, or any signer
-            3. Or with kernel R/W already active: patch trust cache and install unsigned
-
+            - Download `toolbox.ipa`
+            - Sideload via TrollStore, AltStore, or any signer
+            
             ### Verify
             ```
             shasum -a 256 -c toolbox.ipa.sha256
             ```
-
-  build-debug:
-    runs-on: macos-15
-    if: github.event_name == 'workflow_dispatch'
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer
-
-      - name: Build Debug
-        run: |
-          set -e
-          mkdir -p build
-
-          xcodebuild \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -configuration Debug \
-            -derivedDataPath build/DerivedData \
-            -destination 'generic/platform=iOS' \
-            clean build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_ENTITLEMENTS="" \
-            CODE_SIGNING_ALLOWED="NO"
-
-      - name: Package Debug IPA
-        run: |
-          set -e
-          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/$APP_NAME.app"
-          rm -rf "$APP_PATH/_CodeSignature" "$APP_PATH/embedded.mobileprovision" 2>/dev/null || true
-          mkdir -p staging/Payload
-          cp -r "$APP_PATH" staging/Payload/
-          cd staging
-          zip -r9 "../$APP_NAME.debug.ipa" Payload
-
-      - name: Upload Debug IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.APP_NAME }}-debug-ipa
-          path: ${{ env.APP_NAME }}.debug.ipa

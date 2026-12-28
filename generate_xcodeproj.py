@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate toolbox.xcodeproj/project.pbxproj from the file tree."""
-import os, hashlib, uuid, json
+import os, hashlib
 
 PROJECT_NAME = "toolbox"
 BUNDLE_ID = "com.rdiol12.toolbox"
@@ -8,397 +8,306 @@ DEPLOY_TARGET = "17.0"
 BRIDGING_HEADER = "Bridge/Toolbox-Bridging-Header.h"
 ENTITLEMENTS = "Config/toolbox.entitlements"
 
-# Deterministic UUID from path
+SKIP_DIRS = {'.git', '.github', 'build', 'toolbox.xcodeproj', '__pycache__', 'docs', 'Artwork', 'utils',
+             'Simulator Resources', 'Zebra/Base.lproj'}
+SKIP_FILES = {'generate_xcodeproj.py', 'build.sh', 'README.md', 'LICENSE', 'LICENSE.md',
+              'Makefile', 'control', 'crowdin.yml', '.gitignore', '.gitmodules',
+              'Zebra/Info.plist', 'Zebra/ZBAppDelegate.h', 'Zebra/ZBAppDelegate.m'}
+
+FRAMEWORKS = ['CoreNFC', 'WebKit', 'SafariServices', 'MessageUI', 'UserNotifications', 'MobileCoreServices']
+LIBRARIES = ['sqlite3', 'z', 'bz2', 'compression']
+
+HEADER_SEARCH_PATHS = [
+    '"$(SRCROOT)/kexploit"',
+    '"$(SRCROOT)/kexploit/pe"',
+    '"$(SRCROOT)/kexploit/TaskRop"',
+    '"$(SRCROOT)/kexploit/terminus_runtime"',
+    '"$(SRCROOT)/Zebra"',
+    '"$(SRCROOT)/Zebra/Headers"',
+    '"$(SRCROOT)/Zebra/Headers/SDWebImage"',
+    '"$(SRCROOT)/Zebra/Parsel"',
+    '"$(SRCROOT)/Zebra/Extensions"',
+    '"$(SRCROOT)/Zebra/Database"',
+    '"$(SRCROOT)/Zebra/Downloads"',
+    '"$(SRCROOT)/Zebra/Console"',
+    '"$(SRCROOT)/Zebra/Queue"',
+    '"$(SRCROOT)/Zebra/Theme"',
+    '"$(SRCROOT)/Zebra/Tabs"',
+    '"$(SRCROOT)/Zebra/Tabs/Home"',
+    '"$(SRCROOT)/Zebra/Tabs/Sources"',
+    '"$(SRCROOT)/Zebra/Tabs/Packages"',
+    '"$(SRCROOT)/Zebra/Tabs/Search"',
+    '"$(SRCROOT)/Zebra/Tabs/Changes"',
+    '"$(SRCROOT)/Zebra/JSONParsing"',
+    '"$(SRCROOT)/Zebra/Keychain"',
+    '"$(SRCROOT)/Bridge"',
+    '"$(SRCROOT)/tweaks"',
+]
+
 def make_id(seed):
     return hashlib.md5(seed.encode()).hexdigest()[:24].upper()
 
-# Collect all source files
+def should_skip(rel_path):
+    parts = rel_path.split('/')
+    for p in parts:
+        if p in SKIP_DIRS or p.startswith('.'):
+            return True
+    if rel_path in SKIP_FILES:
+        return True
+    return False
+
 def collect_files(root):
-    swift, objc, headers, resources, hwx = [], [], [], [], []
-    for dirpath, _, filenames in os.walk(root):
+    sources, resources, headers = [], [], []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith('.') and '.xcodeproj' not in d]
         rel_dir = os.path.relpath(dirpath, root)
-        if rel_dir.startswith('.') or rel_dir.startswith('build') or '.xcodeproj' in rel_dir:
-            continue
         for f in sorted(filenames):
             rel = os.path.join(rel_dir, f) if rel_dir != '.' else f
+            if should_skip(rel):
+                continue
             ext = os.path.splitext(f)[1].lower()
-            if ext == '.swift':
-                swift.append(rel)
-            elif ext == '.m':
-                objc.append(rel)
+            if ext in ('.swift', '.m', '.c'):
+                sources.append(rel)
             elif ext == '.h':
                 headers.append(rel)
-            elif ext == '.hwx':
-                hwx.append(rel)
-            elif ext == '.strings':
+            elif ext in ('.storyboard', '.xib', '.strings', '.png', '.jpg', '.jpeg', '.pdf',
+                         '.json', '.hwx', '.xcassets', '.pack', '.list'):
                 resources.append(rel)
-            elif ext == '.plist' and rel == 'Info.plist':
+            elif ext == '.entitlements':
                 pass  # handled separately
-            elif ext in ('.png', '.jpg', '.svg', '.json', '.txt', '.entitlements'):
-                resources.append(rel)
-    return swift, objc, headers, resources, hwx
+    # Deduplicate xcassets - add directory not individual files
+    xcassets = set()
+    final_resources = []
+    for r in resources:
+        parts = r.split('/')
+        xc_idx = next((i for i, p in enumerate(parts) if p.endswith('.xcassets')), None)
+        if xc_idx is not None:
+            xc_path = '/'.join(parts[:xc_idx+1])
+            if xc_path not in xcassets:
+                xcassets.add(xc_path)
+                final_resources.append(xc_path)
+        else:
+            final_resources.append(r)
+    return sources, final_resources, headers
+
+def file_type(path):
+    ext = os.path.splitext(path)[1].lower()
+    types = {
+        '.swift': 'sourcecode.swift', '.m': 'sourcecode.c.objc', '.c': 'sourcecode.c.c',
+        '.h': 'sourcecode.c.h', '.plist': 'text.plist.xml', '.strings': 'text.plist.strings',
+        '.storyboard': 'file.storyboard', '.xib': 'file.xib',
+        '.png': 'image.png', '.jpg': 'image.jpeg', '.pdf': 'image.pdf',
+        '.json': 'text.json', '.hwx': 'file', '.xcassets': 'folder.assetcatalog',
+        '.entitlements': 'text.plist.entitlements', '.pack': 'file', '.list': 'file',
+    }
+    return types.get(ext, 'file')
 
 def gen_project(root):
-    swift_files, objc_files, header_files, resource_files, hwx_files = collect_files(root)
-    all_sources = swift_files + objc_files
-    all_resources = resource_files + hwx_files
+    sources, resources, headers = collect_files(root)
+    print(f"Sources: {len([s for s in sources if s.endswith('.swift')])} Swift + "
+          f"{len([s for s in sources if s.endswith('.m')])} ObjC + "
+          f"{len([s for s in sources if s.endswith('.c')])} C")
+    print(f"Resources: {len(resources)}")
+    print(f"Headers: {len(headers)}")
 
     # IDs
     project_id = make_id("project")
     main_group_id = make_id("mainGroup")
-    sources_group_id = make_id("sourcesGroup")
-    resources_group_id = make_id("resourcesGroup")
-    frameworks_group_id = make_id("frameworksGroup")
     products_group_id = make_id("productsGroup")
+    frameworks_group_id = make_id("frameworksGroup")
     target_id = make_id("target")
     product_id = make_id("product")
-    build_config_list_project = make_id("buildConfigListProject")
-    build_config_list_target = make_id("buildConfigListTarget")
-    debug_config_project = make_id("debugConfigProject")
-    release_config_project = make_id("releaseConfigProject")
-    debug_config_target = make_id("debugConfigTarget")
-    release_config_target = make_id("releaseConfigTarget")
-    sources_phase_id = make_id("sourcesPhase")
-    resources_phase_id = make_id("resourcesPhase")
-    frameworks_phase_id = make_id("frameworksPhase")
-    corenfc_id = make_id("CoreNFC")
-    corenfc_build_id = make_id("CoreNFCBuild")
+    bcl_project = make_id("bclProject")
+    bcl_target = make_id("bclTarget")
+    debug_proj = make_id("debugProj")
+    release_proj = make_id("releaseProj")
+    debug_tgt = make_id("debugTgt")
+    release_tgt = make_id("releaseTgt")
+    sources_phase = make_id("sourcesPhase")
+    resources_phase = make_id("resourcesPhase")
+    frameworks_phase = make_id("frameworksPhase")
 
-    # Build file refs and build files
     file_refs = {}
-    build_files_sources = {}
-    build_files_resources = {}
+    build_sources = {}
+    build_resources = {}
 
-    for f in all_sources:
-        ref_id = make_id(f"ref_{f}")
-        build_id = make_id(f"build_{f}")
-        file_refs[f] = ref_id
-        build_files_sources[f] = build_id
+    for f in sources:
+        file_refs[f] = make_id(f"ref_{f}")
+        build_sources[f] = make_id(f"build_{f}")
+    for f in resources:
+        file_refs[f] = make_id(f"ref_{f}")
+        build_resources[f] = make_id(f"build_res_{f}")
+    for f in headers:
+        file_refs[f] = make_id(f"ref_{f}")
 
-    for f in all_resources:
-        ref_id = make_id(f"ref_{f}")
-        build_id = make_id(f"build_res_{f}")
-        file_refs[f] = ref_id
-        build_files_resources[f] = build_id
+    # Framework refs
+    fw_refs = {}
+    fw_builds = {}
+    for fw in FRAMEWORKS:
+        fw_refs[fw] = make_id(f"fwref_{fw}")
+        fw_builds[fw] = make_id(f"fwbuild_{fw}")
 
-    for f in header_files:
-        ref_id = make_id(f"ref_{f}")
-        file_refs[f] = ref_id
+    lib_refs = {}
+    lib_builds = {}
+    for lib in LIBRARIES:
+        lib_refs[lib] = make_id(f"libref_{lib}")
+        lib_builds[lib] = make_id(f"libbuild_{lib}")
 
-    # Determine file type
-    def file_type(path):
-        ext = os.path.splitext(path)[1].lower()
-        types = {
-            '.swift': 'sourcecode.swift',
-            '.m': 'sourcecode.c.objc',
-            '.h': 'sourcecode.c.h',
-            '.plist': 'text.plist.xml',
-            '.strings': 'text.plist.strings',
-            '.png': 'image.png',
-            '.jpg': 'image.jpeg',
-            '.svg': 'image.svg',
-            '.json': 'text.json',
-            '.txt': 'text',
-            '.hwx': 'file',
-            '.entitlements': 'text.plist.entitlements',
-            '.sh': 'text.script.sh',
-        }
-        return types.get(ext, 'file')
-
-    lines = []
-    w = lines.append
+    L = []
+    w = L.append
 
     w('// !$*UTF8*$!')
     w('{')
     w('\tarchiveVersion = 1;')
-    w('\tclasses = {')
-    w('\t};')
+    w('\tclasses = {};')
     w('\tobjectVersion = 56;')
     w('\tobjects = {')
-    w('')
 
     # PBXBuildFile
     w('/* Begin PBXBuildFile section */')
-    for f, bid in build_files_sources.items():
-        w(f'\t\t{bid} /* {os.path.basename(f)} */ = {{isa = PBXBuildFile; fileRef = {file_refs[f]}; }};')
-    for f, bid in build_files_resources.items():
-        w(f'\t\t{bid} /* {os.path.basename(f)} */ = {{isa = PBXBuildFile; fileRef = {file_refs[f]}; }};')
-    w(f'\t\t{corenfc_build_id} /* CoreNFC.framework */ = {{isa = PBXBuildFile; fileRef = {corenfc_id}; settings = {{ATTRIBUTES = (Weak, ); }}; }};')
+    for f, bid in sorted(build_sources.items()):
+        w(f'\t\t{bid} = {{isa = PBXBuildFile; fileRef = {file_refs[f]}; }};')
+    for f, bid in sorted(build_resources.items()):
+        w(f'\t\t{bid} = {{isa = PBXBuildFile; fileRef = {file_refs[f]}; }};')
+    for fw in FRAMEWORKS:
+        attr = ' settings = {ATTRIBUTES = (Weak, ); };' if fw == 'CoreNFC' else ''
+        w(f'\t\t{fw_builds[fw]} = {{isa = PBXBuildFile; fileRef = {fw_refs[fw]};{attr} }};')
+    for lib in LIBRARIES:
+        w(f'\t\t{lib_builds[lib]} = {{isa = PBXBuildFile; fileRef = {lib_refs[lib]}; }};')
     w('/* End PBXBuildFile section */')
-    w('')
 
     # PBXFileReference
     w('/* Begin PBXFileReference section */')
-    for f, rid in file_refs.items():
+    for f, rid in sorted(file_refs.items()):
         ft = file_type(f)
-        w(f'\t\t{rid} /* {os.path.basename(f)} */ = {{isa = PBXFileReference; lastKnownFileType = {ft}; path = "{f}"; sourceTree = "<group>"; }};')
-    w(f'\t\t{product_id} /* {PROJECT_NAME}.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "{PROJECT_NAME}.app"; sourceTree = BUILT_PRODUCTS_DIR; }};')
-    w(f'\t\t{corenfc_id} /* CoreNFC.framework */ = {{isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreNFC.framework; path = System/Library/Frameworks/CoreNFC.framework; sourceTree = SDKROOT; }};')
+        w(f'\t\t{rid} = {{isa = PBXFileReference; lastKnownFileType = {ft}; path = "{f}"; sourceTree = "<group>"; }};')
+    w(f'\t\t{product_id} = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "{PROJECT_NAME}.app"; sourceTree = BUILT_PRODUCTS_DIR; }};')
+    for fw in FRAMEWORKS:
+        w(f'\t\t{fw_refs[fw]} = {{isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = {fw}.framework; path = System/Library/Frameworks/{fw}.framework; sourceTree = SDKROOT; }};')
+    for lib in LIBRARIES:
+        w(f'\t\t{lib_refs[lib]} = {{isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "lib{lib}.tbd"; path = "usr/lib/lib{lib}.tbd"; sourceTree = SDKROOT; }};')
     w('/* End PBXFileReference section */')
-    w('')
 
     # PBXGroup
     w('/* Begin PBXGroup section */')
-    # Main group
-    all_file_ids = [file_refs[f] for f in sorted(file_refs.keys())]
-    children_str = '; '.join(all_file_ids)
+    all_paths = list(file_refs.keys())
+    top_dirs = sorted(set(p.split('/')[0] for p in all_paths if '/' in p))
+    top_files = sorted(p for p in all_paths if '/' not in p)
+
     w(f'\t\t{main_group_id} = {{')
-    w(f'\t\t\tisa = PBXGroup;')
-    w(f'\t\t\tchildren = (')
-    # Group by top-level folders
-    top_dirs = sorted(set(f.split('/')[0] for f in file_refs.keys() if '/' in f))
+    w(f'\t\t\tisa = PBXGroup; children = (')
+    for d in top_dirs:
+        w(f'\t\t\t\t{make_id(f"group_{d}")},')
+    for f in top_files:
+        w(f'\t\t\t\t{file_refs[f]},')
+    w(f'\t\t\t\t{products_group_id}, {frameworks_group_id},')
+    w(f'\t\t\t); sourceTree = "<group>"; }};')
+
+    w(f'\t\t{products_group_id} = {{ isa = PBXGroup; children = ({product_id}); name = Products; sourceTree = "<group>"; }};')
+
+    fw_children = ', '.join(fw_refs[fw] for fw in FRAMEWORKS) + ', ' + ', '.join(lib_refs[lib] for lib in LIBRARIES)
+    w(f'\t\t{frameworks_group_id} = {{ isa = PBXGroup; children = ({fw_children}); name = Frameworks; sourceTree = "<group>"; }};')
+
     for d in top_dirs:
         gid = make_id(f"group_{d}")
-        w(f'\t\t\t\t{gid} /* {d} */,')
-    # Top-level files
-    for f in sorted(f for f in file_refs.keys() if '/' not in f):
-        w(f'\t\t\t\t{file_refs[f]} /* {f} */,')
-    w(f'\t\t\t\t{products_group_id} /* Products */,')
-    w(f'\t\t\t\t{frameworks_group_id} /* Frameworks */,')
-    w(f'\t\t\t);')
-    w(f'\t\t\tsourceTree = "<group>";')
-    w(f'\t\t}};')
-
-    # Products group
-    w(f'\t\t{products_group_id} = {{')
-    w(f'\t\t\tisa = PBXGroup;')
-    w(f'\t\t\tchildren = ({product_id});')
-    w(f'\t\t\tname = Products;')
-    w(f'\t\t\tsourceTree = "<group>";')
-    w(f'\t\t}};')
-
-    # Frameworks group
-    w(f'\t\t{frameworks_group_id} = {{')
-    w(f'\t\t\tisa = PBXGroup;')
-    w(f'\t\t\tchildren = ({corenfc_id});')
-    w(f'\t\t\tname = Frameworks;')
-    w(f'\t\t\tsourceTree = "<group>";')
-    w(f'\t\t}};')
-
-    # Subgroups for each top-level directory
-    for d in top_dirs:
-        gid = make_id(f"group_{d}")
-        members = sorted(f for f in file_refs.keys() if f.startswith(d + '/'))
-        w(f'\t\t{gid} = {{')
-        w(f'\t\t\tisa = PBXGroup;')
-        w(f'\t\t\tchildren = (')
-        for f in members:
-            w(f'\t\t\t\t{file_refs[f]} /* {os.path.basename(f)} */,')
-        w(f'\t\t\t);')
-        w(f'\t\t\tpath = "{d}";')
-        w(f'\t\t\tsourceTree = "<group>";')
-        w(f'\t\t}};')
+        members = sorted(f for f in all_paths if f.startswith(d + '/'))
+        w(f'\t\t{gid} = {{ isa = PBXGroup; children = (')
+        for m in members:
+            w(f'\t\t\t{file_refs[m]},')
+        w(f'\t\t); path = "{d}"; sourceTree = "<group>"; }};')
 
     w('/* End PBXGroup section */')
-    w('')
 
     # PBXNativeTarget
     w('/* Begin PBXNativeTarget section */')
-    w(f'\t\t{target_id} = {{')
-    w(f'\t\t\tisa = PBXNativeTarget;')
-    w(f'\t\t\tbuildConfigurationList = {build_config_list_target};')
-    w(f'\t\t\tbuildPhases = ({sources_phase_id}, {resources_phase_id}, {frameworks_phase_id});')
-    w(f'\t\t\tbuildRules = ();')
-    w(f'\t\t\tdependencies = ();')
-    w(f'\t\t\tname = {PROJECT_NAME};')
-    w(f'\t\t\tproductName = {PROJECT_NAME};')
-    w(f'\t\t\tproductReference = {product_id};')
-    w(f'\t\t\tproductType = "com.apple.product-type.application";')
-    w(f'\t\t}};')
+    w(f'\t\t{target_id} = {{ isa = PBXNativeTarget; buildConfigurationList = {bcl_target}; buildPhases = ({sources_phase}, {resources_phase}, {frameworks_phase}); buildRules = (); dependencies = (); name = {PROJECT_NAME}; productName = {PROJECT_NAME}; productReference = {product_id}; productType = "com.apple.product-type.application"; }};')
     w('/* End PBXNativeTarget section */')
-    w('')
 
     # PBXProject
     w('/* Begin PBXProject section */')
-    w(f'\t\t{project_id} = {{')
-    w(f'\t\t\tisa = PBXProject;')
-    w(f'\t\t\tbuildConfigurationList = {build_config_list_project};')
-    w(f'\t\t\tcompatibilityVersion = "Xcode 14.0";')
-    w(f'\t\t\tdevelopmentRegion = en;')
-    w(f'\t\t\thasScannedForEncodings = 0;')
-    w(f'\t\t\tknownRegions = (en, "zh-Hans", "zh-Hant");')
-    w(f'\t\t\tmainGroup = {main_group_id};')
-    w(f'\t\t\tproductRefGroup = {products_group_id};')
-    w(f'\t\t\tprojectDirPath = "";')
-    w(f'\t\t\tprojectRoot = "";')
-    w(f'\t\t\ttargets = ({target_id});')
-    w(f'\t\t}};')
+    w(f'\t\t{project_id} = {{ isa = PBXProject; buildConfigurationList = {bcl_project}; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, "zh-Hans", "zh-Hant", Base); mainGroup = {main_group_id}; productRefGroup = {products_group_id}; projectDirPath = ""; projectRoot = ""; targets = ({target_id}); }};')
     w('/* End PBXProject section */')
-    w('')
 
-    # PBXSourcesBuildPhase
+    # Build phases
     w('/* Begin PBXSourcesBuildPhase section */')
-    w(f'\t\t{sources_phase_id} = {{')
-    w(f'\t\t\tisa = PBXSourcesBuildPhase;')
-    w(f'\t\t\tbuildActionMask = 2147483647;')
-    w(f'\t\t\tfiles = (')
-    for f, bid in sorted(build_files_sources.items()):
-        w(f'\t\t\t\t{bid} /* {os.path.basename(f)} */,')
-    w(f'\t\t\t);')
-    w(f'\t\t\trunOnlyForDeploymentPostprocessing = 0;')
-    w(f'\t\t}};')
+    w(f'\t\t{sources_phase} = {{ isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (')
+    for f, bid in sorted(build_sources.items()):
+        w(f'\t\t\t{bid},')
+    w(f'\t\t); runOnlyForDeploymentPostprocessing = 0; }};')
     w('/* End PBXSourcesBuildPhase section */')
-    w('')
 
-    # PBXResourcesBuildPhase
     w('/* Begin PBXResourcesBuildPhase section */')
-    w(f'\t\t{resources_phase_id} = {{')
-    w(f'\t\t\tisa = PBXResourcesBuildPhase;')
-    w(f'\t\t\tbuildActionMask = 2147483647;')
-    w(f'\t\t\tfiles = (')
-    for f, bid in sorted(build_files_resources.items()):
-        w(f'\t\t\t\t{bid} /* {os.path.basename(f)} */,')
-    w(f'\t\t\t);')
-    w(f'\t\t\trunOnlyForDeploymentPostprocessing = 0;')
-    w(f'\t\t}};')
+    w(f'\t\t{resources_phase} = {{ isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (')
+    for f, bid in sorted(build_resources.items()):
+        w(f'\t\t\t{bid},')
+    w(f'\t\t); runOnlyForDeploymentPostprocessing = 0; }};')
     w('/* End PBXResourcesBuildPhase section */')
-    w('')
 
-    # PBXFrameworksBuildPhase
     w('/* Begin PBXFrameworksBuildPhase section */')
-    w(f'\t\t{frameworks_phase_id} = {{')
-    w(f'\t\t\tisa = PBXFrameworksBuildPhase;')
-    w(f'\t\t\tbuildActionMask = 2147483647;')
-    w(f'\t\t\tfiles = ({corenfc_build_id});')
-    w(f'\t\t\trunOnlyForDeploymentPostprocessing = 0;')
-    w(f'\t\t}};')
+    fw_build_ids = ', '.join(fw_builds[fw] for fw in FRAMEWORKS) + ', ' + ', '.join(lib_builds[lib] for lib in LIBRARIES)
+    w(f'\t\t{frameworks_phase} = {{ isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ({fw_build_ids}); runOnlyForDeploymentPostprocessing = 0; }};')
     w('/* End PBXFrameworksBuildPhase section */')
-    w('')
 
-    # XCBuildConfiguration
+    # Build settings
+    hsp = ' '.join(HEADER_SEARCH_PATHS)
+    common_project = f'''ALWAYS_SEARCH_USER_PATHS = NO;
+\t\t\t\tCLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+\t\t\t\tCLANG_ENABLE_MODULES = YES;
+\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;
+\t\t\t\tCOPY_PHASE_STRIP = NO;
+\t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;
+\t\t\t\tGCC_WARN_UNINITIALIZED_AUTOS = YES;
+\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};
+\t\t\t\tSDKROOT = iphoneos;
+\t\t\t\tHEADER_SEARCH_PATHS = ({hsp});
+\t\t\t\tGCC_PREPROCESSOR_DEFINITIONS = ("INSTALL_PREFIX=\\\"/var/jb\\\"", "DEB_ARCH=\\\"iphoneos-arm64\\\"");'''
+
+    common_target = f'''CODE_SIGN_ENTITLEMENTS = "{ENTITLEMENTS}";
+\t\t\t\tCODE_SIGN_STYLE = Manual;
+\t\t\t\tCURRENT_PROJECT_VERSION = 1;
+\t\t\t\tGENERATE_INFOPLIST_FILE = NO;
+\t\t\t\tINFOPLIST_FILE = Info.plist;
+\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};
+\t\t\t\tLD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+\t\t\t\tMARKETING_VERSION = 1.0.0;
+\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "{BUNDLE_ID}";
+\t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
+\t\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;
+\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "{BRIDGING_HEADER}";
+\t\t\t\tSWIFT_VERSION = 5.0;
+\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";
+\t\t\t\tOTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");'''
+
     w('/* Begin XCBuildConfiguration section */')
-    # Project-level Debug
-    w(f'\t\t{debug_config_project} = {{')
-    w(f'\t\t\tisa = XCBuildConfiguration;')
-    w(f'\t\t\tbuildSettings = {{')
-    w(f'\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;')
-    w(f'\t\t\t\tCLANG_CXX_LANGUAGE_STANDARD = "gnu++20";')
-    w(f'\t\t\t\tCLANG_ENABLE_MODULES = YES;')
-    w(f'\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;')
-    w(f'\t\t\t\tCOPY_PHASE_STRIP = NO;')
-    w(f'\t\t\t\tDEBUG_INFORMATION_FORMAT = dwarf;')
-    w(f'\t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;')
-    w(f'\t\t\t\tGCC_OPTIMIZATION_LEVEL = 0;')
-    w(f'\t\t\t\tGCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");')
-    w(f'\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};')
-    w(f'\t\t\t\tMTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;')
-    w(f'\t\t\t\tONLY_ACTIVE_ARCH = YES;')
-    w(f'\t\t\t\tSDKROOT = iphoneos;')
-    w(f'\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;')
-    w(f'\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";')
-    w(f'\t\t\t}};')
-    w(f'\t\t\tname = Debug;')
-    w(f'\t\t}};')
-
-    # Project-level Release
-    w(f'\t\t{release_config_project} = {{')
-    w(f'\t\t\tisa = XCBuildConfiguration;')
-    w(f'\t\t\tbuildSettings = {{')
-    w(f'\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;')
-    w(f'\t\t\t\tCLANG_CXX_LANGUAGE_STANDARD = "gnu++20";')
-    w(f'\t\t\t\tCLANG_ENABLE_MODULES = YES;')
-    w(f'\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;')
-    w(f'\t\t\t\tCOPY_PHASE_STRIP = NO;')
-    w(f'\t\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";')
-    w(f'\t\t\t\tENABLE_NS_ASSERTIONS = NO;')
-    w(f'\t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;')
-    w(f'\t\t\t\tGCC_OPTIMIZATION_LEVEL = s;')
-    w(f'\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};')
-    w(f'\t\t\t\tMTL_ENABLE_DEBUG_INFO = NO;')
-    w(f'\t\t\t\tSDKROOT = iphoneos;')
-    w(f'\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;')
-    w(f'\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-O";')
-    w(f'\t\t\t\tVALIDATE_PRODUCT = YES;')
-    w(f'\t\t\t}};')
-    w(f'\t\t\tname = Release;')
-    w(f'\t\t}};')
-
-    # Target-level Debug
-    w(f'\t\t{debug_config_target} = {{')
-    w(f'\t\t\tisa = XCBuildConfiguration;')
-    w(f'\t\t\tbuildSettings = {{')
-    w(f'\t\t\t\tASSTMGR_FILTER_WARNINGS_FOR_MISSING_ASSETS = NO;')
-    w(f'\t\t\t\tCODE_SIGN_ENTITLEMENTS = "{ENTITLEMENTS}";')
-    w(f'\t\t\t\tCODE_SIGN_STYLE = Manual;')
-    w(f'\t\t\t\tCURRENT_PROJECT_VERSION = 1;')
-    w(f'\t\t\t\tGENERATE_INFOPLIST_FILE = NO;')
-    w(f'\t\t\t\tINFOPLIST_FILE = Info.plist;')
-    w(f'\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};')
-    w(f'\t\t\t\tLD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";')
-    w(f'\t\t\t\tMARKETING_VERSION = 1.0.0;')
-    w(f'\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "{BUNDLE_ID}";')
-    w(f'\t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";')
-    w(f'\t\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;')
-    w(f'\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "{BRIDGING_HEADER}";')
-    w(f'\t\t\t\tSWIFT_VERSION = 5.0;')
-    w(f'\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";')
-    w(f'\t\t\t}};')
-    w(f'\t\t\tname = Debug;')
-    w(f'\t\t}};')
-
-    # Target-level Release
-    w(f'\t\t{release_config_target} = {{')
-    w(f'\t\t\tisa = XCBuildConfiguration;')
-    w(f'\t\t\tbuildSettings = {{')
-    w(f'\t\t\t\tASSTMGR_FILTER_WARNINGS_FOR_MISSING_ASSETS = NO;')
-    w(f'\t\t\t\tCODE_SIGN_ENTITLEMENTS = "{ENTITLEMENTS}";')
-    w(f'\t\t\t\tCODE_SIGN_STYLE = Manual;')
-    w(f'\t\t\t\tCURRENT_PROJECT_VERSION = 1;')
-    w(f'\t\t\t\tGENERATE_INFOPLIST_FILE = NO;')
-    w(f'\t\t\t\tINFOPLIST_FILE = Info.plist;')
-    w(f'\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};')
-    w(f'\t\t\t\tLD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";')
-    w(f'\t\t\t\tMARKETING_VERSION = 1.0.0;')
-    w(f'\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "{BUNDLE_ID}";')
-    w(f'\t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";')
-    w(f'\t\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;')
-    w(f'\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "{BRIDGING_HEADER}";')
-    w(f'\t\t\t\tSWIFT_VERSION = 5.0;')
-    w(f'\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";')
-    w(f'\t\t\t}};')
-    w(f'\t\t\tname = Release;')
-    w(f'\t\t}};')
+    w(f'\t\t{debug_proj} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_project}\n\t\t\t\tDEBUG_INFORMATION_FORMAT = dwarf;\n\t\t\t\tGCC_OPTIMIZATION_LEVEL = 0;\n\t\t\t\tGCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)", "INSTALL_PREFIX=\\\"/var/jb\\\"", "DEB_ARCH=\\\"iphoneos-arm64\\\"");\n\t\t\t\tMTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;\n\t\t\t\tONLY_ACTIVE_ARCH = YES;\n\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t}}; name = Debug; }};')
+    w(f'\t\t{release_proj} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_project}\n\t\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";\n\t\t\t\tENABLE_NS_ASSERTIONS = NO;\n\t\t\t\tGCC_OPTIMIZATION_LEVEL = s;\n\t\t\t\tMTL_ENABLE_DEBUG_INFO = NO;\n\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-O";\n\t\t\t\tVALIDATE_PRODUCT = YES;\n\t\t\t}}; name = Release; }};')
+    w(f'\t\t{debug_tgt} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_target}\n\t\t\t}}; name = Debug; }};')
+    w(f'\t\t{release_tgt} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_target}\n\t\t\t}}; name = Release; }};')
     w('/* End XCBuildConfiguration section */')
-    w('')
 
-    # XCConfigurationList
     w('/* Begin XCConfigurationList section */')
-    w(f'\t\t{build_config_list_project} = {{')
-    w(f'\t\t\tisa = XCConfigurationList;')
-    w(f'\t\t\tbuildConfigurations = ({debug_config_project}, {release_config_project});')
-    w(f'\t\t\tdefaultConfigurationIsVisible = 0;')
-    w(f'\t\t\tdefaultConfigurationName = Release;')
-    w(f'\t\t}};')
-    w(f'\t\t{build_config_list_target} = {{')
-    w(f'\t\t\tisa = XCConfigurationList;')
-    w(f'\t\t\tbuildConfigurations = ({debug_config_target}, {release_config_target});')
-    w(f'\t\t\tdefaultConfigurationIsVisible = 0;')
-    w(f'\t\t\tdefaultConfigurationName = Release;')
-    w(f'\t\t}};')
+    w(f'\t\t{bcl_project} = {{ isa = XCConfigurationList; buildConfigurations = ({debug_proj}, {release_proj}); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; }};')
+    w(f'\t\t{bcl_target} = {{ isa = XCConfigurationList; buildConfigurations = ({debug_tgt}, {release_tgt}); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; }};')
     w('/* End XCConfigurationList section */')
-    w('')
 
     w('\t};')
     w(f'\trootObject = {project_id};')
     w('}')
-
-    return '\n'.join(lines)
+    return '\n'.join(L)
 
 if __name__ == '__main__':
     root = os.path.dirname(os.path.abspath(__file__))
     proj_dir = os.path.join(root, f'{PROJECT_NAME}.xcodeproj')
     os.makedirs(proj_dir, exist_ok=True)
 
-    # Scheme
-    scheme_dir = os.path.join(proj_dir, 'xcshareddata', 'xcschemes')
-    os.makedirs(scheme_dir, exist_ok=True)
-
     content = gen_project(root)
     with open(os.path.join(proj_dir, 'project.pbxproj'), 'w') as f:
         f.write(content)
 
-    # Write scheme
+    # Scheme
     target_id = make_id("target")
+    scheme_dir = os.path.join(proj_dir, 'xcshareddata', 'xcschemes')
+    os.makedirs(scheme_dir, exist_ok=True)
     scheme = f'''<?xml version="1.0" encoding="UTF-8"?>
 <Scheme LastUpgradeVersion="1620" version="1.7">
    <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
@@ -409,29 +318,20 @@ if __name__ == '__main__':
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
-   <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES" shouldAutocreateTestPlan="YES">
-   </TestAction>
    <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle="0" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" debugServiceExtension="internal" allowLocationSimulation="YES">
       <BuildableProductRunnable runnableDebuggingMode="0">
          <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{target_id}" BuildableName="{PROJECT_NAME}.app" BlueprintName="{PROJECT_NAME}" ReferencedContainer="container:{PROJECT_NAME}.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
-   <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
+   <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES">
       <BuildableProductRunnable runnableDebuggingMode="0">
          <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="{target_id}" BuildableName="{PROJECT_NAME}.app" BlueprintName="{PROJECT_NAME}" ReferencedContainer="container:{PROJECT_NAME}.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
-   <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES">
-   </ArchiveAction>
+   <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES" />
 </Scheme>'''
-
     with open(os.path.join(scheme_dir, f'{PROJECT_NAME}.xcscheme'), 'w') as f:
         f.write(scheme)
-
-    print(f"Generated {proj_dir}/project.pbxproj")
-    print(f"Generated scheme: {PROJECT_NAME}.xcscheme")
-    swift_count = len([f for f in collect_files(root)[0]])
-    objc_count = len([f for f in collect_files(root)[1]])
-    print(f"Sources: {swift_count} Swift + {objc_count} ObjC")
+    print(f"\nGenerated {proj_dir}")
