@@ -547,3 +547,96 @@ struct QueueView: View {
 enum PMTab {
     case sources, browse, installed, updates
 }
+
+// MARK: – Models
+
+struct RepoSource: Identifiable {
+    let id = UUID()
+    var name: String
+    var url: String
+    var iconURL: String?
+    var packageCount: Int = 0
+}
+
+struct Package: Identifiable {
+    let id: String
+    let name: String
+    let version: String
+    let author: String
+    let description: String
+    var shortDescription: String { String(description.prefix(80)) }
+    let section: String
+    let size: Int64
+    var sizeString: String { ByteCountFormatter.string(fromByteCount: size, countStyle: .file) }
+    let iconURL: String?
+    let sourceURL: String
+    var depends: String = ""
+    var conflicts: String = ""
+}
+
+struct QueueItem: Identifiable {
+    let id = UUID()
+    let package: Package
+    let action: QueueAction
+}
+
+enum QueueAction {
+    case install, remove
+}
+
+// MARK: – View Model
+
+class PackageManagerVM: ObservableObject {
+    @Published var currentTab = PMTab.sources
+    @Published var searchText = ""
+    @Published var sources: [RepoSource] = []
+    @Published var packages: [Package] = []
+    @Published var installedPackages: [Package] = []
+    @Published var availableUpdates: [Package] = []
+    @Published var queue: [QueueItem] = []
+    @Published var isRefreshing = false
+    @Published var isProcessing = false
+    @Published var showDefaultRepos = false
+
+    func loadSources() {
+        // Load saved sources from UserDefaults
+    }
+
+    func addSource(url: String) {
+        let source = RepoSource(name: URL(string: url)?.host ?? url, url: url)
+        sources.append(source)
+    }
+
+    func deleteSources(at offsets: IndexSet) {
+        sources.remove(atOffsets: offsets)
+    }
+
+    func refreshAllSources() {
+        isRefreshing = true
+        // Fetch Release + Packages from each source
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            self.isRefreshing = false
+        }
+    }
+
+    func queueInstall(_ package: Package) {
+        queue.append(QueueItem(package: package, action: .install))
+    }
+
+    func queueRemove(_ package: Package) {
+        queue.append(QueueItem(package: package, action: .remove))
+    }
+
+    func removeFromQueue(at offsets: IndexSet) {
+        queue.remove(atOffsets: offsets)
+    }
+
+    func processQueue() {
+        isProcessing = true
+        // Download .debs and install via dpkg/VFS
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            self.isProcessing = false
+            self.queue.removeAll()
+        }
+    }
+}
