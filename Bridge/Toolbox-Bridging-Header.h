@@ -29,6 +29,7 @@
 #import "EnvironmentHook.h"
 #import "MACFPatch.h"
 #import "EntitlementPatch.h"
+#import "DMAHelper.h"
 #import "SPTMBypass.h"
 #import "KernelPatches.h"
 #import "ota.h"
