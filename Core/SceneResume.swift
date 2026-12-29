@@ -5,6 +5,7 @@ import Foundation
 /// queue as teardown and discard its result even if it finishes successfully.
 @MainActor
 final class SceneResume {
+    nonisolated init() {}
     private var pending = false
     private var work: DispatchWorkItem?
     private var generation: UInt64 = 0
