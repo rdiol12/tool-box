@@ -12,6 +12,10 @@ import notify
 import UIKit
 import WebKit
 
+/// Mirror ds_* log-callback output to stdout. Enabled by the -autorun launch
+/// argument for headless/automated runs; off during normal interactive use.
+let gAutorunMode = ProcessInfo.processInfo.arguments.contains("-autorun")
+
 private func loadMutablePropertyListDictionary(from url: URL) throws -> NSMutableDictionary {
     let data = try Data(contentsOf: url)
     var format = PropertyListSerialization.PropertyListFormat.binary
