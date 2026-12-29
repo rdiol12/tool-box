@@ -48,8 +48,12 @@
 #import "CHome.h"
 // CYRemoteCompat.h can't be imported here (conflicts with CHRemote.h via CHome.h).
 // Forward-declare only what Swift needs:
-void cy_resume_external_proc(void);
+void cy_clear_external_proc(void);
 void cy_clear_external_proc_preserving_theme(bool preserveTheme);
+void cy_clear_external_proc_if_matches(RemoteCall * _Nullable proc, bool preserveTheme);
+void cy_quiesce_external_proc(void);
+void cy_resume_external_proc(void);
+void cy_stop_all_status_overlays(void);
 #import "TweakLoader.h"
 
 // ---- Helpers ----
