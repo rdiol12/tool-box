@@ -24,6 +24,7 @@
 #import "RootElevation.h"
 #import "Bootstrap.h"
 #import "AmfidBypass.h"
+#import "AMFIDisable.h"
 #import "EnvironmentHook.h"
 #import "MACFPatch.h"
 #import "EntitlementPatch.h"

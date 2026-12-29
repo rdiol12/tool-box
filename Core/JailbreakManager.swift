@@ -130,13 +130,13 @@ final class JailbreakManager: ObservableObject {
                 addStep("Trust Cache", false, "Init failed (code \(tcResult))")
             }
 
-            // Step 6b: AMFI Bypass
-            appendLog("Setting up AMFI bypass...")
-            let amfiResult = amfid_bypass()
-            if amfiResult == 0 {
-                addStep("AMFI Bypass", true, "Trust cache method active")
+            // Step 6b: AMFI Disable (kernel variable patching)
+            appendLog("Disabling AMFI enforcement...")
+            let amfiErrors = amfi_disable()
+            if amfiErrors == 0 {
+                addStep("AMFI Disable", true, "All 4 variables patched — AMFI fully disabled")
             } else {
-                addStep("AMFI Bypass", false, "Failed (code \(amfiResult))")
+                addStep("AMFI Disable", amfiErrors < 3, "\(4 - amfiErrors)/4 patches applied")
             }
 
             // Step 6c: Environment Hook
