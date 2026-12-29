@@ -36,7 +36,7 @@ final class TweakDaemon: ObservableObject {
         isRunning = true
 
         // Load all tweak filters
-        cachedFilters = (TweakFilter.loadAllFilters() as [TweakFilterEntry]
+        cachedFilters = TweakFilter.loadAllFilters() as [TweakFilterEntry]
 
         // Snapshot current PIDs so we don't re-inject into everything
         knownPIDs = Set(currentPIDs())
@@ -58,7 +58,7 @@ final class TweakDaemon: ObservableObject {
     }
 
     func reloadFilters() {
-        cachedFilters = (TweakFilter.loadAllFilters() as [TweakFilterEntry]
+        cachedFilters = TweakFilter.loadAllFilters() as [TweakFilterEntry]
         NSLog("[TweakDaemon] Reloaded %d filters", cachedFilters.count)
     }
 
