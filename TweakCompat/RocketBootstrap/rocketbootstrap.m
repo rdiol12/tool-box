@@ -3,7 +3,7 @@
 #import "rocketbootstrap.h"
 #import <Foundation/Foundation.h>
 #include <mach/mach.h>
-#include <servers/bootstrap.h>
+#include <bootstrap.h>
 
 kern_return_t rocketbootstrap_look_up(mach_port_t bp, const char *name, mach_port_t *sp) {
     // Use the standard bootstrap lookup
