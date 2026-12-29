@@ -49,7 +49,7 @@ struct TweaksHubView: View {
 
                 Section("Tweak Loader") {
                     FeatureRow(icon: "wand.and.stars", title: "Tweak Loader", subtitle: "Recipes, home layout, themes",
-                               destination: AnyView(TweakLoaderView()))
+                               destination: AnyView(FontTweakLoaderView()))
                     FeatureRow(icon: "paintbrush.pointed", title: "SnowBoard Lite", subtitle: "Icon theming engine",
                                destination: AnyView(PlaceholderView(title: "SnowBoard")))
                 }

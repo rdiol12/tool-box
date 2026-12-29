@@ -119,7 +119,7 @@ final class SSHManager: ObservableObject {
                 if spawnResult == 0 {
                     var status: Int32 = 0
                     waitpid(pid, &status, 0)
-                    if WIFEXITED(status) && WEXITSTATUS(status) == 0 {
+                    if (status & 0x7f) == 0 && ((status >> 8) & 0xff) == 0 {
                         appendLog("Generated \(type) host key")
                     }
                 }

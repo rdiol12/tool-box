@@ -195,7 +195,7 @@ final class DpkgManager: ObservableObject {
             self.output.append(contentsOf: combined.components(separatedBy: "\n").filter { !$0.isEmpty })
         }
 
-        let exitCode = WIFEXITED(status) ? WEXITSTATUS(status) : -1
+        let exitCode = (status & 0x7f) == 0 ? Int32((status >> 8) & 0xff) : -1
         return (exitCode == 0, combined)
     }
 }
