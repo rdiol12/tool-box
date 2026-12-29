@@ -17,6 +17,7 @@ final class JailbreakManager: ObservableObject {
         case macfPatch = "Disabling MACF Enforcement..."
         case entitlementPatch = "Patching Entitlements..."
         case sptmBypass = "SPTM Bypass..."
+        case kernelPatches = "Applying Kernel Patches..."
         case tweakDaemon = "Starting Tweak Daemon..."
         case complete = "Jailbroken"
         case failed = "Failed"
@@ -181,6 +182,12 @@ final class JailbreakManager: ObservableObject {
             } else {
                 addStep("SPTM Bypass", false, "Init failed (code \(sptmInitResult))")
             }
+
+            // Step 6g: Kernel Patches (mount flags, JIT, exception handler)
+            updateState(.kernelPatches, progress: 0.82)
+            appendLog("Applying kernel patches...")
+            let kpErrors = kpatch_apply_all()
+            addStep("Kernel Patches", kpErrors == 0, String(cString: kpatch_summary()))
 
             // Step 7: Process Injection Init
             let piResult = pi_init()

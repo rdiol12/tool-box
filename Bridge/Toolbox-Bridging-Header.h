@@ -28,6 +28,7 @@
 #import "MACFPatch.h"
 #import "EntitlementPatch.h"
 #import "SPTMBypass.h"
+#import "KernelPatches.h"
 #import "ota.h"
 #import "screentime.h"
 
