@@ -126,6 +126,24 @@ final class JailbreakManager: ObservableObject {
                 addStep("Trust Cache", false, "Init failed (code \(tcResult))")
             }
 
+            // Step 6b: AMFI Bypass
+            appendLog("Setting up AMFI bypass...")
+            let amfiResult = amfid_bypass()
+            if amfiResult == 0 {
+                addStep("AMFI Bypass", true, "Trust cache method active")
+            } else {
+                addStep("AMFI Bypass", false, "Failed (code \(amfiResult))")
+            }
+
+            // Step 6c: Environment Hook
+            appendLog("Setting up environment hook...")
+            let envResult = envhook_setup()
+            if envResult == 0 {
+                addStep("Environment Hook", true, "System-wide injection ready")
+            } else {
+                addStep("Environment Hook", false, "Failed (code \(envResult))")
+            }
+
             // Step 7: Process Injection Init
             let piResult = pi_init()
             if piResult == 0 {

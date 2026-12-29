@@ -12,40 +12,47 @@ struct MainTabView: View {
                 }
                 .tag(0)
 
+            JailbreakSettingsView()
+                .tabItem {
+                    Image(systemName: "lock.open")
+                    Text("Jailbreak")
+                }
+                .tag(1)
+
             TweaksHubView()
                 .tabItem {
                     Image(systemName: "paintbrush")
                     Text("Tweaks")
                 }
-                .tag(1)
+                .tag(2)
 
             ToolsHubView()
                 .tabItem {
                     Image(systemName: "wrench.and.screwdriver")
                     Text("Tools")
                 }
-                .tag(2)
+                .tag(3)
 
             FileManagerView()
                 .tabItem {
                     Image(systemName: "folder")
                     Text("Files")
                 }
-                .tag(3)
+                .tag(4)
 
             TweakSettingsView()
                 .tabItem {
                     Image(systemName: "puzzlepiece.extension")
                     Text("Tweak Settings")
                 }
-                .tag(4)
+                .tag(5)
 
             SettingsView()
                 .tabItem {
                     Image(systemName: "gearshape")
                     Text("Settings")
                 }
-                .tag(5)
+                .tag(6)
         }
         .tint(.cyan)
     }

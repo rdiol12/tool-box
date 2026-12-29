@@ -613,10 +613,61 @@ class PackageManagerVM: ObservableObject {
 
     func refreshAllSources() {
         isRefreshing = true
-        // Fetch Release + Packages from each source
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            self.isRefreshing = false
+        DispatchQueue.global(qos: .userInitiated).async {
+            // Try apt update first if available
+            if DpkgManager.shared.isAvailable {
+                let result = DpkgManager.shared.aptUpdate()
+                NSLog("[PM] apt update: %@", result.output)
+            }
+
+            // Fetch Packages files from each source
+            var allPackages: [Package] = []
+            for source in self.sources {
+                guard let url = URL(string: source.url + "/Packages") else { continue }
+                guard let data = try? Data(contentsOf: url),
+                      let text = String(data: data, encoding: .utf8) else { continue }
+                let parsed = self.parsePackagesFile(text, sourceURL: source.url)
+                allPackages.append(contentsOf: parsed)
+            }
+
+            DispatchQueue.main.async {
+                self.packages = allPackages
+                self.isRefreshing = false
+                self.loadInstalledPackages()
+            }
         }
+    }
+
+    private func parsePackagesFile(_ text: String, sourceURL: String) -> [Package] {
+        var packages: [Package] = []
+        let blocks = text.components(separatedBy: "\n\n")
+        for block in blocks {
+            var fields: [String: String] = [:]
+            var currentKey = ""
+            for line in block.components(separatedBy: "\n") {
+                if line.hasPrefix(" ") {
+                    fields[currentKey, default: ""] += " " + line.trimmingCharacters(in: .whitespaces)
+                } else if let colon = line.firstIndex(of: ":") {
+                    currentKey = String(line[line.startIndex..<colon])
+                    fields[currentKey] = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
+                }
+            }
+            guard let id = fields["Package"], !id.isEmpty else { continue }
+            packages.append(Package(
+                id: id,
+                name: fields["Name"] ?? id,
+                version: fields["Version"] ?? "1.0",
+                author: fields["Author"] ?? fields["Maintainer"] ?? "",
+                description: fields["Description"] ?? "",
+                section: fields["Section"] ?? "Other",
+                size: Int64(fields["Size"] ?? "0") ?? 0,
+                iconURL: fields["Icon"],
+                sourceURL: sourceURL,
+                depends: fields["Depends"] ?? "",
+                conflicts: fields["Conflicts"] ?? ""
+            ))
+        }
+        return packages
     }
 
     func queueInstall(_ package: Package) {
@@ -633,10 +684,42 @@ class PackageManagerVM: ObservableObject {
 
     func processQueue() {
         isProcessing = true
-        // Download .debs and install via dpkg/VFS
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-            self.isProcessing = false
-            self.queue.removeAll()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let dpkg = DpkgManager.shared
+            for item in self.queue {
+                switch item.action {
+                case .install:
+                    // Download .deb from source
+                    if let url = URL(string: item.package.sourceURL + "/" + item.package.id + "_" + item.package.version + "_iphoneos-arm64.deb"),
+                       let data = try? Data(contentsOf: url) {
+                        let debPath = "/var/tmp/" + item.package.id + ".deb"
+                        try? data.write(to: URL(fileURLWithPath: debPath))
+                        let result = dpkg.installDeb(at: debPath)
+                        NSLog("[PM] install %@: %@", item.package.id, result.output)
+                        // Trust any new dylibs
+                        trust_directory("/var/jb/Library/MobileSubstrate/DynamicLibraries")
+                        trust_directory("/var/jb/Library/TweakInject")
+                    }
+                case .remove:
+                    let result = dpkg.removePkg(item.package.id)
+                    NSLog("[PM] remove %@: %@", item.package.id, result.output)
+                }
+            }
+            DispatchQueue.main.async {
+                self.isProcessing = false
+                self.queue.removeAll()
+                self.loadInstalledPackages()
+            }
+        }
+    }
+
+    func loadInstalledPackages() {
+        let installed = DpkgManager.shared.listInstalled()
+        installedPackages = installed.map { pkg in
+            Package(id: pkg.id, name: pkg.name, version: pkg.version,
+                    author: pkg.author, description: pkg.description,
+                    section: pkg.section, size: pkg.size * 1024,
+                    iconURL: nil, sourceURL: "", depends: pkg.depends)
         }
     }
 }

@@ -23,6 +23,8 @@
 #import "ProcessInjection.h"
 #import "RootElevation.h"
 #import "Bootstrap.h"
+#import "AmfidBypass.h"
+#import "EnvironmentHook.h"
 #import "ota.h"
 #import "screentime.h"
 
