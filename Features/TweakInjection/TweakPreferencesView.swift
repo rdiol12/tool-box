@@ -79,7 +79,7 @@ final class TweakPrefsVM: ObservableObject {
             let e = obj as PLPreferenceEntry
             return PrefEntry(
                 id: e.name ?? UUID().uuidString,
-                label: e.label ?? e.name ?? "Unknown",
+                label: e.label,
                 iconPath: e.icon,
                 bundlePath: e.bundlePath,
                 plistPath: e.plistPath ?? "",
@@ -180,7 +180,7 @@ struct TweakPrefDetailView: View {
                 current[key] = value
             }
         }
-        let ok = PreferenceLoader.setPreferences(current as NSDictionary, forIdentifier: identifier)
+        let ok = PreferenceLoader.setPreferences(NSDictionary(dictionary: current), forIdentifier: identifier)
         saveResult = ok ? "✓ Saved" : "✗ Failed"
         editedValues = [:]
         loadPrefs()

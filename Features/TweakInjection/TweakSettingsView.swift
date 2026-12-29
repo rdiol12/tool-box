@@ -121,7 +121,7 @@ final class TweakSettingsVM: ObservableObject {
     @Published var entries: [TweakEntry] = []
 
     func reload() {
-        let raw = PreferenceLoader.loadPreferenceEntries() ?? []
+        let raw = PreferenceLoader.loadPreferenceEntries()
         entries = raw.compactMap { obj -> TweakEntry? in
             let e = obj as PLPreferenceEntry
             guard let name = e.name else { return nil }
@@ -132,7 +132,7 @@ final class TweakSettingsVM: ObservableObject {
                 // Try loading from bundle
                 if let bundlePath = e.bundlePath {
                     let bundle = Bundle(path: bundlePath)
-                    icon = bundle?.image(forResource: iconName)
+                    icon = UIImage(named: iconName, in: bundle, compatibleWith: nil)
                         ?? UIImage(contentsOfFile: (bundlePath as NSString).appendingPathComponent(iconName))
                         ?? UIImage(contentsOfFile: (bundlePath as NSString).appendingPathComponent(iconName + "@2x.png"))
                 }

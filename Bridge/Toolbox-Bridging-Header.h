@@ -21,6 +21,8 @@
 #import "persistence.h"
 #import "TrustCache.h"
 #import "ProcessInjection.h"
+#import "RootElevation.h"
+#import "Bootstrap.h"
 #import "ota.h"
 #import "screentime.h"
 

@@ -36,7 +36,7 @@ final class TweakDaemon: ObservableObject {
         isRunning = true
 
         // Load all tweak filters
-        cachedFilters = (TweakFilter.loadAllFilters() as? [TweakFilterEntry]) ?? []
+        cachedFilters = (TweakFilter.loadAllFilters() as [TweakFilterEntry]
 
         // Snapshot current PIDs so we don't re-inject into everything
         knownPIDs = Set(currentPIDs())
@@ -58,7 +58,7 @@ final class TweakDaemon: ObservableObject {
     }
 
     func reloadFilters() {
-        cachedFilters = (TweakFilter.loadAllFilters() as? [TweakFilterEntry]) ?? []
+        cachedFilters = (TweakFilter.loadAllFilters() as [TweakFilterEntry]
         NSLog("[TweakDaemon] Reloaded %d filters", cachedFilters.count)
     }
 
@@ -88,20 +88,21 @@ final class TweakDaemon: ObservableObject {
         var injectedNames: [String] = []
 
         for entry in matching {
-            guard let path = entry.dylibPath, !path.isEmpty else { continue }
+            let path = entry.dylibPath
+            guard !path.isEmpty else { continue }
 
             // Use the C injection API
             let result = pi_inject_dylib(pid, path)
             if result == 0 {
-                injectedNames.append(entry.name ?? (path as NSString).lastPathComponent)
+                injectedNames.append(entry.name)
                 DispatchQueue.main.async {
                     self.injectedCount += 1
-                    self.lastInjection = "\(entry.name ?? "?") → \(execName) (\(pid))"
+                    self.lastInjection = "\(entry.name) → \(execName) (\(pid))"
                 }
             } else {
                 DispatchQueue.main.async { self.failedCount += 1 }
                 NSLog("[TweakDaemon] Failed to inject %@ into %@ (%d): %s",
-                      entry.name ?? "?", execName, pid, pi_last_error())
+                      entry.name, execName, pid, pi_last_error())
             }
         }
 

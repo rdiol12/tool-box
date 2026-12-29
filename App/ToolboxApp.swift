@@ -8,25 +8,16 @@ struct ToolboxApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if exploitManager.isReady {
+            if JailbreakManager.shared.isJailbroken {
                 MainTabView()
                     .environmentObject(exploitManager)
                     .environmentObject(themeManager)
                     .preferredColorScheme(.dark)
-                    .onAppear { restoreTweaks() }
             } else {
                 ExploitLaunchView()
                     .environmentObject(exploitManager)
                     .preferredColorScheme(.dark)
             }
-        }
-    }
-
-    private func restoreTweaks() {
-        guard tweakPersistence.restoredCount == 0 else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            tweakPersistence.restoreAfterExploit()
-            RespringMonitor.shared.start()
         }
     }
 }

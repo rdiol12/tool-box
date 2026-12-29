@@ -744,20 +744,24 @@ func verifyPlist(_ plist: Any, targetPath: String) throws -> Data {
         let attrs = try fm.attributesOfItem(atPath: targetPath)
         if let current = attrs[.size] as? NSNumber,
            current.intValue == 0 {
-            Alertinator.shared.alert(
-                title: "Dangerous Plist State Detected",
-                body: "The current plist file is already 0 bytes. Overwriting has been aborted to prevent corruption."
-            )
-            throw "Current MobileGestalt file is 0 bytes."
+            DispatchQueue.main.async {
+                Alertinator.shared.alert(
+                    title: "Dangerous Plist State Detected",
+                    body: "The current plist file is already 0 bytes. Overwriting has been aborted to prevent corruption."
+                )
+            }
+            throw NSError(domain: "GestaltView", code: -1, userInfo: [NSLocalizedDescriptionKey: "Current MobileGestalt file is 0 bytes."])
         }
     }
     
     guard PropertyListSerialization.propertyList(plist, isValidFor: .binary) else {
-        Alertinator.shared.alert(
-            title: "Invalid Property List",
-            body: "The plist is invalid and cannot be written safely."
-        )
-        throw "Invalid plist structure."
+        DispatchQueue.main.async {
+            Alertinator.shared.alert(
+                title: "Invalid Property List",
+                body: "The plist is invalid and cannot be written safely."
+            )
+        }
+        throw NSError(domain: "GestaltView", code: -2, userInfo: [NSLocalizedDescriptionKey: "Invalid plist structure."])
     }
     
     let data = try PropertyListSerialization.data(
@@ -767,11 +771,13 @@ func verifyPlist(_ plist: Any, targetPath: String) throws -> Data {
     )
     
     if data.isEmpty || data.count == 0 {
-        Alertinator.shared.alert(
-            title: "Refusing Empty Plist Write",
-            body: "The generated plist would become 0 bytes after overwrite. Operation cancelled."
-        )
-        throw "Serialized plist data is empty."
+        DispatchQueue.main.async {
+            Alertinator.shared.alert(
+                title: "Refusing Empty Plist Write",
+                body: "The generated plist would become 0 bytes after overwrite. Operation cancelled."
+            )
+        }
+        throw NSError(domain: "GestaltView", code: -3, userInfo: [NSLocalizedDescriptionKey: "Serialized plist data is empty."])
     }
     
     do {
