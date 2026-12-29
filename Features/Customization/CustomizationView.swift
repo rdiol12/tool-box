@@ -84,7 +84,7 @@ struct CustomizationView: View {
                            destination: AnyView(PlaceholderView(title: "Gravity")))
                 FeatureRow(icon: "wand.and.stars", title: "Tweak Loader",
                            subtitle: "Recipes, themes, effects",
-                           destination: AnyView(TweakLoaderView()))
+                           destination: AnyView(FontTweakLoaderView()))
             } header: { Text("Tweaks") }
         }
         .navigationTitle("Customize")

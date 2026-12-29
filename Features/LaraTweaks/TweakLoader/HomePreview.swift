@@ -159,20 +159,31 @@ struct HomePreview: View {
             .map { "com.apple." + $0 }.filter { state.icons.images[$0] != nil }
     }
 
+    private struct LayoutMetrics {
+        let wide: Bool; let rows: Int; let capacity: Int; let pages: Int
+        let selected: Int; let scale: Double; let cell: CGFloat
+        let natural: CGFloat; let maximum: CGFloat; let side: CGFloat
+        init(proxy: GeometryProxy, expanded: Bool, columns: Int, gridCount: Int, page: Int, optScale: Double?) {
+            wide = proxy.size.height < 230
+            rows = expanded ? max(1, min(5, Int((proxy.size.height - 150) / 96))) : (wide ? 1 : 2)
+            capacity = rows * columns
+            pages = max(1, (gridCount + capacity - 1) / capacity)
+            selected = min(page, pages - 1)
+            scale = optScale ?? 1
+            cell = max(1, (proxy.size.width - 42) / CGFloat(columns))
+            natural = min(expanded ? 57.0 : 39.0, cell * 0.78)
+            maximum = min(expanded ? 71.0 : 46.0, cell * 0.94)
+            side = scale <= 1 ? natural : (natural + (maximum - natural) * (scale - 1) * 2) / scale
+        }
+    }
+
     var body: some View {
         GeometryReader { proxy in
-            let wide = proxy.size.height < 230
-            let rows = expanded ? max(1, min(5, Int((proxy.size.height - 150) / 96))) : (wide ? 1 : 2)
-            let capacity = rows * columns
+            let m = LayoutMetrics(proxy: proxy, expanded: expanded, columns: columns, gridCount: grid.count, page: page, optScale: state.options.scale)
             let ids = grid
-            let pages = max(1, (ids.count + capacity - 1) / capacity)
-            let selected = min(page, pages - 1)
-            let scale = state.options.scale ?? 1
-            // Compress the upper end only when space is tight, keeping each slider step visible.
-            let cell = max(1, (proxy.size.width - 42) / CGFloat(columns))
-            let natural = min(expanded ? 57.0 : 39.0, cell * 0.78)
-            let maximum = min(expanded ? 71.0 : 46.0, cell * 0.94)
-            let side = scale <= 1 ? natural : (natural + (maximum - natural) * (scale - 1) * 2) / scale
+            let wide = m.wide; let rows = m.rows; let capacity = m.capacity
+            let pages = m.pages; let selected = m.selected; let scale = m.scale
+            let cell = m.cell; let natural = m.natural; let maximum = m.maximum; let side = m.side
             VStack(spacing: 0) {
                 HStack(spacing: 5) {
                     if expanded {
