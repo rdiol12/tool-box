@@ -26,8 +26,10 @@ final class AxonLiteController: ObservableObject {
     func start(mgr: laramgr) {
         guard !running else { return }
         guard mgr.rcready, let proc = mgr.sbProc else {
-            Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
-                                     body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            DispatchQueue.main.async {
+                Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
+                                         body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            }
             return
         }
         lock.lock(); flag = true; lock.unlock()

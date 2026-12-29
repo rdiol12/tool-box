@@ -42,6 +42,7 @@
 
 // ---- Cyanide Home ----
 #import "CHome.h"
+#import "TweakLoader.h"
 
 // ---- Helpers ----
 #import <zlib.h>

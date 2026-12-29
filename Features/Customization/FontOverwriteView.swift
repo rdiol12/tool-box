@@ -181,7 +181,7 @@ struct PasscodeThemesView: View {
     }
 }
 
-struct TweakLoaderView: View {
+struct FontTweakLoaderView: View {
     var body: some View {
         PlaceholderView(title: "Tweak Loader")
     }

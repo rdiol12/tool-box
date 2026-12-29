@@ -45,7 +45,7 @@ struct TweakInjectionView: View {
                         .font(.caption)
                 } else {
                     ForEach(injector.installedTweaks) { tweak in
-                        TweakRow(tweak: tweak, injector: injector)
+                        InjectedTweakRow(tweak: tweak, injector: injector)
                     }
                 }
             }
@@ -168,7 +168,7 @@ struct TweakInjectionView: View {
 
 // MARK: – Tweak Row
 
-struct TweakRow: View {
+struct InjectedTweakRow: View {
     let tweak: InstalledTweak
     @ObservedObject var injector: TweakInjector
     @State private var showActions = false
