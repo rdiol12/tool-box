@@ -185,7 +185,7 @@ struct HomePreview: View {
             .offset(y: -state.number(.gravity) * 0.48)
             .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.46), value: state.number(.gravity))
             .rotation3DEffect(.degrees(reduceMotion ? 0.0 : -Double(position) * turn), axis: (0, 1, 0), perspective: 0.6)
-            .opacity(max(0, 1 - abs(position)))
+            .opacity(max(0.0, 1.0 - abs(Double(position))))
             .offset(x: position * w)
             .accessibilityHidden(index != selected)
     }
