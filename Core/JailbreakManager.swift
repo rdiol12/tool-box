@@ -14,6 +14,8 @@ final class JailbreakManager: ObservableObject {
         case csFlagsPatch = "Patching Code Signing..."
         case bootstrap = "Installing Bootstrap..."
         case trustCache = "Setting Up Trust Cache..."
+        case macfPatch = "Disabling MACF Enforcement..."
+        case entitlementPatch = "Patching Entitlements..."
         case tweakDaemon = "Starting Tweak Daemon..."
         case complete = "Jailbroken"
         case failed = "Failed"
@@ -142,6 +144,26 @@ final class JailbreakManager: ObservableObject {
                 addStep("Environment Hook", true, "System-wide injection ready")
             } else {
                 addStep("Environment Hook", false, "Failed (code \(envResult))")
+            }
+
+            // Step 6d: MACF Patch
+            updateState(.macfPatch, progress: 0.73)
+            appendLog("Disabling mac_proc_enforce...")
+            let macfResult = macf_disable_proc_enforce()
+            if macfResult == 0 {
+                addStep("MACF Patch", true, "mac_proc_enforce disabled")
+            } else {
+                addStep("MACF Patch", false, "Failed (code \(macfResult)) — spawned binaries may face MACF checks")
+            }
+
+            // Step 6e: Entitlement Patch
+            updateState(.entitlementPatch, progress: 0.76)
+            appendLog("Patching entitlements for jailbreak processes...")
+            let entResult = ent_patch_pid(getpid())
+            if entResult == 0 {
+                addStep("Entitlement Patch", true, "Platform entitlements active")
+            } else {
+                addStep("Entitlement Patch", false, "Failed (code \(entResult)) — cs_flags already set")
             }
 
             // Step 7: Process Injection Init

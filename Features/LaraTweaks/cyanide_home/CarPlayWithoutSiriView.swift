@@ -106,8 +106,10 @@ enum CyanideHomeURLHandler {
         guard (scheme == "cyanide" || scheme == "lara") && host == "carplay" else { return false }
         let mgr = laramgr.shared
         guard mgr.dsready else {
-            Alertinator.shared.alert(title: "CarPlay without Siri",
-                                     body: "Kernel access is not ready. Open lara, run the exploit once, then try again.")
+            DispatchQueue.main.async {
+                Alertinator.shared.alert(title: "CarPlay without Siri",
+                                         body: "Kernel access is not ready. Open lara, run the exploit once, then try again.")
+            }
             return true
         }
         mgr.logmsg("(ch) CarPlay URL requested")

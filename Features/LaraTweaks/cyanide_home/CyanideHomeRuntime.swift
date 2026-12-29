@@ -49,8 +49,10 @@ enum CyanideHomeRuntime {
         bootstrap()
         guard mgr.rcready, !mgr.appInBackground, !mgr.lifecycleTeardownInFlight,
               !mgr.backgroundSuspendInFlight, let proc = mgr.sbProc else {
-            Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
-                                     body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            DispatchQueue.main.async {
+                Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
+                                         body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            }
             completion(false)
             return
         }
@@ -124,8 +126,10 @@ enum CyanideHomeRuntime {
         bootstrap()
         guard mgr.rcready, !mgr.appInBackground, !mgr.lifecycleTeardownInFlight,
               !mgr.backgroundSuspendInFlight, let proc = mgr.sbProc else {
-            Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
-                                     body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            DispatchQueue.main.async {
+                Alertinator.shared.alert(title: L("RemoteCall Not Ready"),
+                                         body: L("Initialize RemoteCall on SpringBoard first (Applying tab)."))
+            }
             completion(-1)
             return
         }
