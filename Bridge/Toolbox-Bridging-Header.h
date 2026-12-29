@@ -27,6 +27,7 @@
 #import "EnvironmentHook.h"
 #import "MACFPatch.h"
 #import "EntitlementPatch.h"
+#import "SPTMBypass.h"
 #import "ota.h"
 #import "screentime.h"
 

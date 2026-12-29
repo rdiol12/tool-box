@@ -16,6 +16,7 @@ final class JailbreakManager: ObservableObject {
         case trustCache = "Setting Up Trust Cache..."
         case macfPatch = "Disabling MACF Enforcement..."
         case entitlementPatch = "Patching Entitlements..."
+        case sptmBypass = "SPTM Bypass..."
         case tweakDaemon = "Starting Tweak Daemon..."
         case complete = "Jailbroken"
         case failed = "Failed"
@@ -164,6 +165,21 @@ final class JailbreakManager: ObservableObject {
                 addStep("Entitlement Patch", true, "Platform entitlements active")
             } else {
                 addStep("Entitlement Patch", false, "Failed (code \(entResult)) — cs_flags already set")
+            }
+
+            // Step 6f: SPTM Bypass
+            updateState(.sptmBypass, progress: 0.79)
+            appendLog("Attempting SPTM bypass via PTE manipulation...")
+            let sptmInitResult = sptm_init()
+            if sptmInitResult == 0 {
+                let sptmVerify = sptm_verify()
+                if sptmVerify == 0 {
+                    addStep("SPTM Bypass", true, String(cString: sptm_status()))
+                } else {
+                    addStep("SPTM Bypass", false, String(cString: sptm_status()))
+                }
+            } else {
+                addStep("SPTM Bypass", false, "Init failed (code \(sptmInitResult))")
             }
 
             // Step 7: Process Injection Init
