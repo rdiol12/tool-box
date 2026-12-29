@@ -21,7 +21,7 @@ private func loadMutablePropertyListDictionary(from url: URL) throws -> NSMutabl
         format: &format
     )
     guard let dict = plist as? NSMutableDictionary else {
-        throw "Property list root is not a dictionary."
+        throw NSError(domain: "laramgr", code: -1, userInfo: [NSLocalizedDescriptionKey: "Property list root is not a dictionary."])
     }
     return dict
 }

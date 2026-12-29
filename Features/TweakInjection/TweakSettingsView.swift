@@ -124,7 +124,7 @@ final class TweakSettingsVM: ObservableObject {
         let raw = PreferenceLoader.loadPreferenceEntries()
         entries = raw.compactMap { obj -> TweakEntry? in
             let e = obj as PLPreferenceEntry
-            guard let name = e.name else { return nil }
+            let name = e.name
 
             // Load the icon
             var icon: UIImage?

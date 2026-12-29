@@ -160,7 +160,7 @@ struct LiquidGlassView: View {
                     Alertinator.shared.alert(title: title, body: body)
                 }
             } else {
-                throw "Overwrite failed: \(result.message)"
+                throw NSError(domain: "LiquidGlass", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overwrite failed: \(result.message)"])
             }
         } catch {
             Alertinator.shared.alert(title: "Failed to write Global Preferences!", body: "\(error)")
@@ -179,14 +179,14 @@ struct LiquidGlassView: View {
                 PreferenceStore.shared.flushPreferencesDaemon(for: .globalPreferences)
                 let result = mgr.lara_overwritefile(target: path, data: gpData)
                 if !result.ok {
-                    throw "Overwrite failed: \(result.message)"
+                    throw NSError(domain: "LiquidGlass", code: -1, userInfo: [NSLocalizedDescriptionKey: "Overwrite failed: \(result.message)"])
                 }
                 PreferenceStore.shared.flushPreferencesDaemon(for: .globalPreferences)
                 lara_flush_cfprefsd()
                 gpCurrentDict = restored
                 Alertinator.shared.alert(title: "Restored Liquid Glass Tweaks!", body: "Respring to see changes.", actionLabel: "Respring", action: { mgr.respring() })
             } else {
-                throw "No Global Prefs file found!"
+                throw NSError(domain: "LiquidGlass", code: -2, userInfo: [NSLocalizedDescriptionKey: "No Global Prefs file found!"])
             }
         } catch {
             Alertinator.shared.alert(title: "Failed to restore Liquid Glass!", body: "\(error)")

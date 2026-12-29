@@ -38,6 +38,9 @@
 #import "libhooker.h"
 #import "substitute.h"
 
+// ---- Cyanide Home ----
+#import "CHome.h"
+
 // ---- Helpers ----
 #import <zlib.h>
 

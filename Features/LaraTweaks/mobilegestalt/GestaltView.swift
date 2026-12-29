@@ -433,7 +433,7 @@ struct GestaltView: View {
             }
             
             // then, check to make sure it's actually valid
-            if !validateCacheExtra(mgCurrentDict) { throw "MobileGestalt is not valid! Please restart the app." }
+            if !validateCacheExtra(mgCurrentDict) { throw NSError(domain: "GestaltView", code: -4, userInfo: [NSLocalizedDescriptionKey: "MobileGestalt is not valid! Please restart the app."]) }
             
             // bro please dont bootloop
             let mgData = try verifyPlist(mgCurrentDict, targetPath: mgCurrentPath)
@@ -442,7 +442,7 @@ struct GestaltView: View {
             if result.ok {
                 Alertinator.shared.alert(title: "Successfully applied MobileGestalt!", body: "Respring to see any changes", actionLabel: "Respring", action: { mgr.respring() })
             } else {
-                throw "Overwrite failed: \(result.message)"
+                throw NSError(domain: "GestaltView", code: -5, userInfo: [NSLocalizedDescriptionKey: "Overwrite failed: \(result.message)"])
             }
         } catch {
             Alertinator.shared.alert(title: "Failed to overwrite MobileGestalt!", body: "\(error)")
@@ -459,7 +459,7 @@ struct GestaltView: View {
                 _ = try verifyPlist(restored, targetPath: mgCurrentPath)
                 mgCurrentDict = restored
             } else {
-                throw "No MobileGestalt file found!"
+                throw NSError(domain: "GestaltView", code: -6, userInfo: [NSLocalizedDescriptionKey: "No MobileGestalt file found!"])
             }
         } catch {
             Alertinator.shared.alert(title: "Failed to restore MobileGestalt!", body: "\(error)")
@@ -732,7 +732,7 @@ func loadMutablePlistDictionary(from url: URL) throws -> NSMutableDictionary {
         format: &format
     )
     guard let dict = plist as? NSMutableDictionary else {
-        throw "Property list root is not a dictionary."
+        throw NSError(domain: "GestaltView", code: -7, userInfo: [NSLocalizedDescriptionKey: "Property list root is not a dictionary."])
     }
     return dict
 }

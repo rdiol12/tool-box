@@ -180,7 +180,7 @@ struct TweakPrefDetailView: View {
                 current[key] = value
             }
         }
-        let ok = PreferenceLoader.setPreferences(NSDictionary(dictionary: current), forIdentifier: identifier)
+        let ok = PreferenceLoader.setPreferences(current as [AnyHashable: Any], forIdentifier: identifier)
         saveResult = ok ? "✓ Saved" : "✗ Failed"
         editedValues = [:]
         loadPrefs()
