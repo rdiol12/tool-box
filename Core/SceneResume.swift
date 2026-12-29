@@ -3,7 +3,7 @@ import Foundation
 /// A suspension grants one resume. All state belongs to the main actor.
 /// A cancelled operation may already be executing, so use the same serial
 /// queue as teardown and discard its result even if it finishes successfully.
-final class SceneResume {
+final class SceneResume: @unchecked Sendable {
     private var pending = false
     private var work: DispatchWorkItem?
     private var generation: UInt64 = 0
@@ -24,7 +24,7 @@ final class SceneResume {
 
     @discardableResult
     func start(on queue: DispatchQueue, operation: @escaping @Sendable () -> Int32,
-               finish: @escaping (Int32) -> Void) -> Bool {
+               finish: @escaping @Sendable (Int32) -> Void) -> Bool {
         guard pending, work == nil else { return false }
         pending = false
         let ticket = generation
