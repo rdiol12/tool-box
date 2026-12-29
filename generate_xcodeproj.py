@@ -180,11 +180,12 @@ def gen_project(root):
         w(f'\t\t{lib_builds[lib]} = {{isa = PBXBuildFile; fileRef = {lib_refs[lib]}; }};')
     w('/* End PBXBuildFile section */')
 
-    # PBXFileReference
+    # PBXFileReference — use SOURCE_ROOT so paths are absolute from project root
     w('/* Begin PBXFileReference section */')
     for f, rid in sorted(file_refs.items()):
         ft = file_type(f)
-        w(f'\t\t{rid} = {{isa = PBXFileReference; lastKnownFileType = {ft}; path = "{f}"; sourceTree = "<group>"; }};')
+        name = os.path.basename(f)
+        w(f'\t\t{rid} = {{isa = PBXFileReference; lastKnownFileType = {ft}; name = "{name}"; path = "{f}"; sourceTree = SOURCE_ROOT; }};')
     w(f'\t\t{product_id} = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "{PROJECT_NAME}.app"; sourceTree = BUILT_PRODUCTS_DIR; }};')
     for fw in FRAMEWORKS:
         w(f'\t\t{fw_refs[fw]} = {{isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = {fw}.framework; path = System/Library/Frameworks/{fw}.framework; sourceTree = SDKROOT; }};')
@@ -218,7 +219,7 @@ def gen_project(root):
         w(f'\t\t{gid} = {{ isa = PBXGroup; children = (')
         for m in members:
             w(f'\t\t\t{file_refs[m]},')
-        w(f'\t\t); path = "{d}"; sourceTree = "<group>"; }};')
+        w(f'\t\t); name = "{d}"; sourceTree = "<group>"; }};')
 
     w('/* End PBXGroup section */')
 

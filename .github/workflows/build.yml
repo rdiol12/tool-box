@@ -43,7 +43,7 @@ jobs:
 
       - name: Build (unsigned)
         run: |
-          set -e
+          set -eo pipefail
           xcodebuild \
             -project "$APP_NAME.xcodeproj" \
             -scheme "$SCHEME" \
@@ -59,7 +59,17 @@ jobs:
             PRODUCT_BUNDLE_IDENTIFIER="com.rdiol12.toolbox" \
             GCC_TREAT_WARNINGS_AS_ERRORS=NO \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=NO \
-            2>&1 | tail -100
+            2>&1 | tee build.log | tail -200
+
+          # Verify binary was actually produced
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/$APP_NAME.app"
+          if [ ! -f "$APP_PATH/$APP_NAME" ]; then
+            echo "ERROR: No binary produced at $APP_PATH/$APP_NAME"
+            echo "=== Last 50 errors ==="
+            grep -i "error:" build.log | tail -50
+            exit 1
+          fi
+          echo "Binary size: $(du -h "$APP_PATH/$APP_NAME" | cut -f1)"
 
       - name: Package IPA
         run: |
