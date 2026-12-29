@@ -450,7 +450,7 @@ struct PackageDetailView: View {
                     }
                     .frame(height: 44)
                 }
-                .buttonStyle(GlowButtonStyle(color: isInstalled ? .red : .cyan))
+                .glowButton(color: isInstalled ? .red : .cyan)
 
                 // Info
                 VStack(alignment: .leading, spacing: 8) {

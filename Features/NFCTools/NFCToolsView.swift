@@ -97,7 +97,7 @@ struct NFCReaderView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(GlowButtonStyle(color: .cyan))
+            .glowButton(color: .cyan)
             .padding()
         }
         .navigationTitle("Tag Reader")
@@ -202,7 +202,7 @@ struct NFCClonerView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(GlowButtonStyle(color: .cyan))
+                .glowButton(color: .cyan)
 
                 Button(action: writeClone) {
                     HStack {
@@ -211,7 +211,7 @@ struct NFCClonerView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(GlowButtonStyle(color: sourceData != nil ? .green : .gray))
+                .glowButton(color: sourceData != nil ? .green : .gray)
                 .disabled(sourceData == nil)
             }
             .padding()

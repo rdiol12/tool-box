@@ -54,7 +54,7 @@ struct ZebraPackageManagerView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 50)
             }
-            .buttonStyle(GlowButtonStyle(color: .cyan))
+            .glowButton(color: .cyan)
             .padding(.horizontal, 32)
             Text("Zebra by Wilson Styres · GPL-3.0").font(.caption2).foregroundColor(.secondary)
                 .padding(.bottom, 20)
