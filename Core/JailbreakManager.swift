@@ -130,6 +130,13 @@ final class JailbreakManager: ObservableObject {
                 addStep("Trust Cache", false, "Init failed (code \(tcResult))")
             }
 
+            // Step 6b-pre: Kernel variable scan (diagnostics)
+            appendLog("Scanning kernelcache for AMFI variables...")
+            let scanResult = String(cString: kvar_scan_summary())
+            for line in scanResult.components(separatedBy: "\n") where !line.isEmpty {
+                appendLog(line)
+            }
+
             // Step 6b: AMFI Disable (kernel variable patching)
             appendLog("Disabling AMFI enforcement...")
             let amfiErrors = amfi_disable()
