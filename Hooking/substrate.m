@@ -9,6 +9,7 @@
 #import <mach-o/dyld.h>
 #import <mach/mach.h>
 #import <sys/mman.h>
+#import <libkern/OSCacheControl.h>
 
 #pragma mark - MSHookFunction (inline hook via page patching)
 
