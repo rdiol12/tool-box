@@ -1,4 +1,4 @@
-let defaultPasscodeRepoURL = "https://raw.githubusercontent.com/nickhutchinson/passthm/main/repo.json"
+// defaultPasscodeRepoURL is declared in PasscodeGalleryManager.swift
 //
 //  PasscodeRepoView.swift
 //  lara

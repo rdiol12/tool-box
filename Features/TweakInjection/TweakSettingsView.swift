@@ -334,9 +334,9 @@ struct TweakPrefPage: View {
             if let key {
                 let defaultVal = spec["default"] as? String ?? "#007AFF"
                 ColorPicker(label, selection: Binding(
-                    get: { Color(hex: prefs.string(key, default: defaultVal)) },
+                    get: { Color(tweakHex: prefs.string(key, default: defaultVal)) },
                     set: {
-                        prefs.set(key, value: $0.hex)
+                        prefs.set(key, value: $0.tweakHex)
                         prefs.save(identifier: defaults)
                         notifyPreferenceChange(defaults)
                     }
@@ -429,7 +429,7 @@ final class TweakPrefStore: ObservableObject {
 // MARK: - Color Extension
 
 private extension Color {
-    init(hex: String) {
+    init(tweakHex hex: String) {
         let h = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         var rgb: UInt64 = 0
         Scanner(string: h).scanHexInt64(&rgb)
@@ -440,7 +440,7 @@ private extension Color {
         )
     }
 
-    var hex: String {
+    var tweakHex: String {
         let uic = UIColor(self)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         uic.getRed(&r, green: &g, blue: &b, alpha: &a)

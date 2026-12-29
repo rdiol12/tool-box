@@ -781,11 +781,13 @@ func verifyPlist(_ plist: Any, targetPath: String) throws -> Data {
             format: nil
         )
     } catch {
-        Alertinator.shared.alert(
-            title: "Invalid Serialized Property List",
-            body: "The generated plist failed validation after serialization."
-        )
-        throw "Serialized plist validation failed."
+        DispatchQueue.main.async {
+            Alertinator.shared.alert(
+                title: "Invalid Serialized Property List",
+                body: "The generated plist failed validation after serialization."
+            )
+        }
+        throw NSError(domain: "GestaltView", code: 1, userInfo: [NSLocalizedDescriptionKey: "Serialized plist validation failed."])
     }
     
     return data

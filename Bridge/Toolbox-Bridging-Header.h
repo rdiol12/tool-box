@@ -24,6 +24,10 @@
 #import "ota.h"
 #import "screentime.h"
 
+// ---- Tweak compatibility ----
+#import "PreferenceLoader.h"
+#import "TweakFilter.h"
+
 // ---- Hooking framework ----
 #import "fishhook.h"
 #import "substrate.h"

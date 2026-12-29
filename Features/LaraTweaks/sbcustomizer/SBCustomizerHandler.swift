@@ -202,11 +202,11 @@ class SpringboardColorManager {
                             }
                         } catch {
                             print(error.localizedDescription)
-                            throw error.localizedDescription
+                            throw error
                         }
                     }
                 } catch {
-                    throw error.localizedDescription
+                    throw error
                 }
             }
         } else {
@@ -258,7 +258,7 @@ class SpringboardColorManager {
                         }
                     } catch {
                         print(error.localizedDescription)
-                        throw error.localizedDescription
+                        throw error
                     }
                 }
                 return

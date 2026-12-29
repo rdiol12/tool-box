@@ -230,7 +230,7 @@ struct TweakRow: View {
 
 struct ProcessInjectionView: View {
     @ObservedObject var injector: TweakInjector
-    @State private var processes: [ProcessInfo_] = []
+    @State private var processes: [InjectionProcessInfo] = []
     @State private var selectedPID: Int?
     @State private var dylibPath = ""
     @State private var injectionResult = ""
@@ -239,7 +239,7 @@ struct ProcessInjectionView: View {
         Form {
             Section("Target Process") {
                 List {
-                    ForEach(processes.prefix(50)) { proc in
+                    ForEach(Array(processes.prefix(50))) { proc in
                         Button(action: { selectedPID = proc.pid }) {
                             HStack {
                                 Text(proc.name)
@@ -300,7 +300,7 @@ struct ProcessInjectionView: View {
             let name = withUnsafePointer(to: proc.kp_proc.p_comm) {
                 $0.withMemoryRebound(to: CChar.self, capacity: 16) { String(cString: $0) }
             }
-            return ProcessInfo_(pid: Int(proc.kp_proc.p_pid), name: name, memory: "")
+            return InjectionProcessInfo(pid: Int(proc.kp_proc.p_pid), name: name, memory: "")
         }.sorted { $0.name < $1.name }
     }
 
@@ -782,10 +782,11 @@ class TweakInjector: ObservableObject {
 
         var result = Data()
         let bufferSize = 65536
-        var buffer = [UInt8](repeating: 0, count: bufferSize)
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
+        defer { buffer.deallocate() }
 
         repeat {
-            stream.next_out = &buffer
+            stream.next_out = buffer
             stream.avail_out = UInt32(bufferSize)
             let status = inflate(&stream, Z_NO_FLUSH)
             guard status == Z_OK || status == Z_STREAM_END else {
@@ -802,7 +803,7 @@ class TweakInjector: ObservableObject {
     }
 }
 
-struct ProcessInfo_: Identifiable {
+struct InjectionProcessInfo: Identifiable {
     let pid: Int
     let name: String
     let memory: String
