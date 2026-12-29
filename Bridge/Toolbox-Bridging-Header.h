@@ -46,7 +46,10 @@
 
 // ---- Cyanide Home ----
 #import "CHome.h"
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wnullability-completeness"
 #import "CYRemoteCompat.h"
+#pragma clang diagnostic pop
 #import "TweakLoader.h"
 
 // ---- Helpers ----
