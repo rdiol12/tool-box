@@ -46,10 +46,10 @@
 
 // ---- Cyanide Home ----
 #import "CHome.h"
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wnullability-completeness"
-#import "CYRemoteCompat.h"
-#pragma clang diagnostic pop
+// CYRemoteCompat.h can't be imported here (conflicts with CHRemote.h via CHome.h).
+// Forward-declare only what Swift needs:
+void cy_resume_external_proc(void);
+void cy_clear_external_proc_preserving_theme(bool preserveTheme);
 #import "TweakLoader.h"
 
 // ---- Helpers ----
