@@ -159,6 +159,51 @@ struct HomePreview: View {
             .map { "com.apple." + $0 }.filter { state.icons.images[$0] != nil }
     }
 
+    @ViewBuilder
+    private func gridPages(ids: [String], selected: Int, pages: Int, capacity: Int, side: CGFloat) -> some View {
+        GeometryReader { area in
+            let w = max(1, area.size.width)
+            let drag = reduceMotion ? 0 : max(-1, min(1, translation / w))
+            let turn = state.number(.rotation) * (state.settings[.reverse] == "true" ? -1 : 1)
+            ForEach(max(0, selected - 1)...min(pages - 1, selected + 1), id: \.self) { index in
+                let position = CGFloat(index - selected) + drag
+                let slice = Array(ids.dropFirst(index * capacity).prefix(capacity))
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columns),
+                          spacing: compact ? 3 : (expanded ? 22 : 10)) {
+                    ForEach(Array(slice.enumerated()), id: \.element) { i, id in
+                        if let data = state.icons.images[id] {
+                            AppTile(id: id, data: data, state: state, size: side)
+                                .rotationEffect(.degrees(state.number(.tilt) * (i.isMultiple(of: 2) ? 1 : -1)))
+                                .offset(y: state.number(.gravity) * (0.3 + 0.7 * abs(sin(Double(i) * 2))))
+                        }
+                    }
+                }
+                .padding(.horizontal, expanded ? 18 : 12)
+                .frame(width: w, height: area.size.height, alignment: expanded ? .top : .center)
+                .offset(y: -state.number(.gravity) * 0.48)
+                .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.46), value: state.number(.gravity))
+                .rotation3DEffect(.degrees(reduceMotion ? 0 : -position * turn), axis: (0, 1, 0), perspective: 0.6)
+                .opacity(max(0, 1 - abs(position)))
+                .offset(x: position * w)
+                .accessibilityHidden(index != selected)
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 12).updating($translation) { value, delta, _ in
+            delta = value.translation.width
+        }.onEnded { value in
+            let distance = value.predictedEndTranslation.width
+            guard abs(distance) > 38 else { return }
+            page = min(pages - 1, max(0, selected + (distance < 0 ? 1 : -1)))
+        })
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: page)
+        .animation(reduceMotion || translation != 0 ? nil : .easeOut(duration: 0.4), value: translation)
+        .onChange(of: pages) { _ in page = 0 }
+        .onChange(of: state.settings[.rotation]) { [old = state.settings[.rotation]] new in
+            if old == nil && new != nil && pages > 1 { page = selected == 0 ? 1 : 0 }
+        }
+    }
+
     private struct LayoutMetrics {
         let wide: Bool; let rows: Int; let capacity: Int; let pages: Int
         let selected: Int; let scale: Double; let cell: CGFloat
@@ -207,47 +252,7 @@ struct HomePreview: View {
                 }
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.leading, 14).padding(.trailing, 6)
-                GeometryReader { area in
-                    let w = max(1, area.size.width)
-                    let drag = reduceMotion ? 0 : max(-1, min(1, translation / w))
-                    let turn = state.number(.rotation) * (state.settings[.reverse] == "true" ? -1 : 1)
-                    ForEach(max(0, selected - 1)...min(pages - 1, selected + 1), id: \.self) { index in
-                        let position = CGFloat(index - selected) + drag
-                        let slice = Array(ids.dropFirst(index * capacity).prefix(capacity))
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columns),
-                                  spacing: compact ? 3 : (expanded ? 22 : 10)) {
-                            ForEach(Array(slice.enumerated()), id: \.element) { i, id in
-                                if let data = state.icons.images[id] {
-                                    AppTile(id: id, data: data, state: state, size: side)
-                                        .rotationEffect(.degrees(state.number(.tilt) * (i.isMultiple(of: 2) ? 1 : -1)))
-                                        .offset(y: state.number(.gravity) * (0.3 + 0.7 * abs(sin(Double(i) * 2))))
-                                }
-                            }
-                        }
-                        .padding(.horizontal, expanded ? 18 : 12)
-                        .frame(width: w, height: area.size.height, alignment: expanded ? .top : .center)
-                        .offset(y: -state.number(.gravity) * 0.48)
-                        .animation(reduceMotion ? nil : .spring(response: 0.55, dampingFraction: 0.46), value: state.number(.gravity))
-                        .rotation3DEffect(.degrees(reduceMotion ? 0 : -position * turn), axis: (0, 1, 0), perspective: 0.6)
-                        .opacity(max(0, 1 - abs(position)))
-                        .offset(x: position * w)
-                        .accessibilityHidden(index != selected)
-                    }
-                }
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 12).updating($translation) { value, delta, _ in
-                    delta = value.translation.width
-                }.onEnded { value in
-                    let distance = value.predictedEndTranslation.width
-                    guard abs(distance) > 38 else { return }
-                    page = min(pages - 1, max(0, selected + (distance < 0 ? 1 : -1)))
-                })
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: page)
-                .animation(reduceMotion || translation != 0 ? nil : .easeOut(duration: 0.4), value: translation)
-                .onChange(of: pages) { _ in page = 0 }
-                .onChange(of: state.settings[.rotation]) { [old = state.settings[.rotation]] new in
-                    if old == nil && new != nil && pages > 1 { page = selected == 0 ? 1 : 0 }
-                }
+                gridPages(ids: ids, selected: selected, pages: pages, capacity: capacity, side: side)
                 if pages > 1 {
                     Button { page = (selected + 1) % pages } label: {
                         HStack(spacing: 5) {
