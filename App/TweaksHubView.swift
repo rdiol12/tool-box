@@ -53,6 +53,21 @@ struct TweaksHubView: View {
                     FeatureRow(icon: "paintbrush.pointed", title: "SnowBoard Lite", subtitle: "Icon theming engine",
                                destination: AnyView(PlaceholderView(title: "SnowBoard")))
                 }
+
+                Section("Full Tweak Support") {
+                    FeatureRow(icon: "syringe", title: "Tweak Injection", subtitle: "Inject dylibs, trust cache, .deb packages",
+                               destination: AnyView(TweakInjectionView()))
+                    FeatureRow(icon: "clock.arrow.2.circlepath", title: "Tweak Daemon", subtitle: "Auto-inject tweaks into new processes",
+                               destination: AnyView(TweakDaemonView()))
+                    FeatureRow(icon: "puzzlepiece.extension", title: "Tweak Settings", subtitle: "Configure tweak preferences (like Settings.app)",
+                               destination: AnyView(TweakSettingsView()))
+                    FeatureRow(icon: "gear.badge", title: "Settings.app Integration", subtitle: "Inject PreferenceLoader into Settings.app",
+                               destination: AnyView(SettingsInjectionView()))
+                    FeatureRow(icon: "arrow.clockwise.circle", title: "Persistence", subtitle: "Auto-restore tweaks after respring/reboot",
+                               destination: AnyView(PersistenceSettingsView()))
+                    FeatureRow(icon: "shippingbox.fill", title: "Zebra", subtitle: "Package manager (Cydia/Sileo repos)",
+                               destination: AnyView(ZebraPackageManagerView()))
+                }
             }
             .navigationTitle("Tweaks")
         }

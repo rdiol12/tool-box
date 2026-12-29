@@ -33,12 +33,19 @@ struct MainTabView: View {
                 }
                 .tag(3)
 
+            TweakSettingsView()
+                .tabItem {
+                    Image(systemName: "puzzlepiece.extension")
+                    Text("Tweak Settings")
+                }
+                .tag(4)
+
             SettingsView()
                 .tabItem {
                     Image(systemName: "gearshape")
                     Text("Settings")
                 }
-                .tag(4)
+                .tag(5)
         }
         .tint(.cyan)
     }

@@ -19,6 +19,8 @@
 #import "rctest.h"
 #import "decrypt.h"
 #import "persistence.h"
+#import "TrustCache.h"
+#import "ProcessInjection.h"
 #import "ota.h"
 #import "screentime.h"
 

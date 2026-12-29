@@ -86,6 +86,10 @@ struct ToolsHubView: View {
                                destination: AnyView(ZebraPackageManagerView()))
                     FeatureRow(icon: "syringe", title: "Tweak Injection", subtitle: "Inject dylibs, trust cache, manage tweaks",
                                destination: AnyView(TweakInjectionView()))
+                    FeatureRow(icon: "clock.arrow.2.circlepath", title: "Tweak Daemon", subtitle: "Auto-inject tweaks into processes",
+                               destination: AnyView(TweakDaemonView()))
+                    FeatureRow(icon: "slider.horizontal.3", title: "Tweak Preferences", subtitle: "Configure tweak settings",
+                               destination: AnyView(TweakPreferencesView()))
                 }
 
                 Section("Maintenance") {
