@@ -239,9 +239,8 @@ struct HomePreview: View {
         GeometryReader { proxy in
             let m = LayoutMetrics(proxy: proxy, expanded: expanded, columns: columns, gridCount: grid.count, page: page, optScale: state.options.scale)
             let ids = grid
-            let wide = m.wide; let rows = m.rows; let capacity = m.capacity
-            let pages = m.pages; let selected = m.selected; let scale = m.scale
-            let cell = m.cell; let natural = m.natural; let maximum = m.maximum; let side = m.side
+            let wide = m.wide; let capacity = m.capacity
+            let pages = m.pages; let selected = m.selected; let side = m.side
             VStack(spacing: 0) {
                 HStack(spacing: 5) {
                     if expanded {
