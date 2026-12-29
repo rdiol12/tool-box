@@ -59,6 +59,7 @@ jobs:
             PRODUCT_BUNDLE_IDENTIFIER="com.rdiol12.toolbox" \
             GCC_TREAT_WARNINGS_AS_ERRORS=NO \
             SWIFT_TREAT_WARNINGS_AS_ERRORS=NO \
+            SWIFT_COMPILATION_MODE=singlefile \
             2>&1 | tee build.log | tail -200
 
           # Verify binary was actually produced
