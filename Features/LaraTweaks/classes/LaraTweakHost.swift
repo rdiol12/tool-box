@@ -1,5 +1,5 @@
 import Foundation
-import TweakCore
+
 
 enum LaraEffect: Equatable, Sendable {
     case columns(Int), scale(Double), hideLabels(Bool)
