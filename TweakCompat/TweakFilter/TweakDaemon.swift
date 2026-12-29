@@ -174,7 +174,7 @@ final class TweakDaemon: ObservableObject {
                     ds_kreadbuf(namePtr, &buf, 255)
                     let pathName = String(cString: buf)
                     // Extract bundle ID from path like /var/containers/Bundle/.../App.app/executable
-                    if let range = pathName.range(of: "\.app/", options: .regularExpression) {
+                    if let range = pathName.range(of: "\\.app/", options: .regularExpression) {
                         let appDir = String(pathName[..<range.lowerBound])
                         if let infoPath = Optional(appDir + ".app/Info.plist"),
                            let infoData = SandboxEscape.shared.readFile(at: infoPath),

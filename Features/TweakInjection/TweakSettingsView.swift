@@ -237,6 +237,7 @@ struct TweakPrefPage: View {
                         in: min...max
                     )
                 }
+            }
 
         case "PSEditTextCell", "PSSecureEditTextCell":
             if let key {
