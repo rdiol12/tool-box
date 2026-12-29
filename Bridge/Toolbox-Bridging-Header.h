@@ -46,6 +46,7 @@
 
 // ---- Cyanide Home ----
 #import "CHome.h"
+#import "CYRemoteCompat.h"
 #import "TweakLoader.h"
 
 // ---- Helpers ----
