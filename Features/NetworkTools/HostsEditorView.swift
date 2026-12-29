@@ -149,11 +149,11 @@ class HostsEditorVM: ObservableObject {
     func parseEntries(_ content: String) {
         entries = content
             .components(separatedBy: .newlines)
-            .filter { !$0.hasPrefix("#") && !$0.trimmingCharacters(in: .whitespace).isEmpty }
+            .filter { !$0.hasPrefix("#") && !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             .compactMap { line in
                 let parts = line.split(separator: " ", maxSplits: 1).map(String.init)
                 guard parts.count == 2 else { return nil as HostEntry? }
-                return HostEntry(ip: parts[0], domain: parts[1].trimmingCharacters(in: .whitespace))
+                guard parts.count == 2 else { return nil }; return HostEntry(ip: parts[0], domain: parts[1].trimmingCharacters(in: .whitespaces))
             }
     }
 

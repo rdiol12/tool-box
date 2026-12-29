@@ -136,29 +136,23 @@ struct PortScannerView: View {
         guard sock >= 0 else { return false }
         defer { close(sock) }
 
-        var flags = fcntl(sock, F_GETFL, 0)
-        fcntl(sock, F_SETFL, flags | O_NONBLOCK)
-
         var addr = sockaddr_in()
         addr.sin_family = sa_family_t(AF_INET)
         addr.sin_port = in_port_t(port).bigEndian
         inet_pton(AF_INET, host, &addr.sin_addr)
+
+        // Set timeout via SO_SNDTIMEO
+        var tv = timeval(tv_sec: Int(timeout), tv_usec: 0)
+        setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
 
         let result = withUnsafePointer(to: &addr) {
             $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
                 Darwin.connect(sock, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
-
-        if result == 0 { return true }
-        if errno != EINPROGRESS { return false }
-
-        var fdset = fd_set()
-        __darwin_fd_zero(&fdset)
-        __darwin_fd_set(sock, &fdset)
-        var tv = timeval(tv_sec: Int(timeout), tv_usec: Int((timeout.truncatingRemainder(dividingBy: 1)) * 1_000_000))
-        return select(sock + 1, nil, &fdset, nil, &tv) > 0
+        return result == 0
     }
+
 
     private func serviceName(_ port: Int) -> String {
         switch port {

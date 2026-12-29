@@ -1,3 +1,4 @@
+struct SBError: Error, LocalizedError { let msg: String; var errorDescription: String? { msg } }
 //
 //  SBCustomizerHandler.swift
 //  lara
@@ -113,16 +114,16 @@ class SpringboardColorManager {
         if let files = finalFiles[forType], let folder = fileFolders[forType], let ext = fileExt[forType] {
             for file in files {
                 guard let url: URL = Bundle.main.url(forResource: file, withExtension: ext) else {
-                    throw "No file resource was found for \(file)\(ext)!"
+                    throw SBError(msg: "No file resource was found for \(file)\(ext)!")
                 }
                 let replacementFile = try Data(contentsOf: url)
                 let result = laramgr.shared.lara_overwritefile(target: "\(folder)\(file)\(ext)", data: replacementFile)
                 if !result.ok {
-                    throw "failed to overwrite \(file)\(ext) with replacement file: \(result.message)"
+                    throw SBError(msg: "failed to overwrite \(file)\(ext) with replacement file: \(result.message)")
                 }
             }
         } else {
-            throw "File type doesn't exist in table???"
+            throw SBError(msg: "File type doesn't exist in table???")
         }
     }
     
@@ -209,7 +210,7 @@ class SpringboardColorManager {
                 }
             }
         } else {
-            throw "Could not find the background files directory!"
+            throw SBError(msg: "Could not find the background files directory!")
         }
     }
     
@@ -253,7 +254,7 @@ class SpringboardColorManager {
                             }
                         } else {
                             print("NOT CORRECT SIZE")
-                            throw "Not the correct file size for item \(file+fileExt[forType]!)!"
+                            throw SBError(msg: "Not the correct file size for item \(file+fileExt[forType]!)!")
                         }
                     } catch {
                         print(error.localizedDescription)
@@ -281,12 +282,12 @@ class SpringboardColorManager {
                         try newData.write(to: bgDir!.appendingPathComponent(file+fileExt[forType]!))
                     }
                 } else {
-                    throw "Backup url could not be found!"
+                    throw SBError(msg: "Backup url could not be found!")
                 }
             }
             return
         } else {
-            throw "Could not find the background files directory!"
+            throw SBError(msg: "Could not find the background files directory!")
         }
     }
     
@@ -298,7 +299,7 @@ class SpringboardColorManager {
                 try FileManager.default.removeItem(at: path)
             }
         } else {
-            throw "Could not find the background files directory!"
+            throw SBError(msg: "Could not find the background files directory!")
         }
     }
     
@@ -315,7 +316,7 @@ class SpringboardColorManager {
                         newData = try Data(contentsOf: bgDir!.appendingPathComponent(file + ext))
                     }
                     if newData == nil {
-                        throw "No color files found!"
+                        throw SBError(msg: "No color files found!")
                     }
                     // overwrite file
                     let result = laramgr.shared.lara_overwritefile(target: "\(folder)\(file)\(ext)", data: newData!)
@@ -354,10 +355,10 @@ class ColorSwapManager {
             if newData.count == plistData.count {
                 return newData
             } else {
-                throw "File size does not match!!!\nNew: \(newData.count)\nOld: \(plistData.count)"
+                throw SBError(msg: "File size does not match!!!\nNew: \(newData.count)\nOld: \(plistData.count)")
             }
         } else {
-            throw "Error serializing original plist data!"
+            throw SBError(msg: "Error serializing original plist data!")
         }
     }
     
@@ -418,7 +419,7 @@ class ColorSwapManager {
 func addEmptyData(matchingSize: Int, to plist: [String: Any]) throws -> Data {
     var newPlist = plist
     // create the new data
-    guard var newData = try? PropertyListSerialization.data(fromPropertyList: newPlist, format: .binary, options: 0) else { throw "Unable to get data" }
+    guard var newData = try? PropertyListSerialization.data(fromPropertyList: newPlist, format: .binary, options: 0) else { throw SBError(msg: "Unable to get data") }
     // add data if too small
     // while loop to make data match because recursive function didn't work
     // very slow, will hopefully improve

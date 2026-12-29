@@ -195,7 +195,7 @@ struct DefaultReposSheet: View {
 // MARK: – Source Detail
 
 struct SourceDetailView: View {
-    let source: RepoSource
+    let source: PMRepoSource
     @ObservedObject var pm: PackageManagerVM
 
     var packages: [Package] {
@@ -550,7 +550,7 @@ enum PMTab {
 
 // MARK: – Models
 
-struct RepoSource: Identifiable {
+struct PMRepoSource: Identifiable {
     let id = UUID()
     var name: String
     var url: String
@@ -589,7 +589,7 @@ enum QueueAction {
 class PackageManagerVM: ObservableObject {
     @Published var currentTab = PMTab.sources
     @Published var searchText = ""
-    @Published var sources: [RepoSource] = []
+    @Published var sources: [PMRepoSource] = []
     @Published var packages: [Package] = []
     @Published var installedPackages: [Package] = []
     @Published var availableUpdates: [Package] = []
@@ -603,7 +603,7 @@ class PackageManagerVM: ObservableObject {
     }
 
     func addSource(url: String) {
-        let source = RepoSource(name: URL(string: url)?.host ?? url, url: url)
+        let source = PMRepoSource(name: URL(string: url)?.host ?? url, url: url)
         sources.append(source)
     }
 
