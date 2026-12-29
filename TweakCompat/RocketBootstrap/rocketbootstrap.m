@@ -3,7 +3,13 @@
 #import "rocketbootstrap.h"
 #import <Foundation/Foundation.h>
 #include <mach/mach.h>
-#include <bootstrap.h>
+
+// <bootstrap.h> / <servers/bootstrap.h> ship in the macOS SDK but not the iOS
+// SDK; these symbols are still exported by libSystem at runtime, so declare
+// them here (matching the externs used elsewhere, e.g. persistence.h).
+extern mach_port_t bootstrap_port;
+extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *service_name, mach_port_t *sp);
+extern kern_return_t bootstrap_register(mach_port_t bp, const char *service_name, mach_port_t sp);
 
 kern_return_t rocketbootstrap_look_up(mach_port_t bp, const char *name, mach_port_t *sp) {
     // Use the standard bootstrap lookup
