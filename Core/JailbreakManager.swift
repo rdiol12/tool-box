@@ -227,6 +227,7 @@ final class JailbreakManager: ObservableObject {
             // Done
             updateState(.complete, progress: 1.0)
             appendLog("Jailbreak complete!")
+            RebootPersistence.shared.markJailbroken()
             DispatchQueue.main.async { self.isJailbroken = true }
         }
     }
@@ -236,6 +237,7 @@ final class JailbreakManager: ObservableObject {
         TweakDaemon.shared.stop()
         RespringMonitor.shared.stop()
         bootstrap_remove()
+        RebootPersistence.shared.markUnjailbroken()
         isJailbroken = false
         isBootstrapped = false
         state = .idle
