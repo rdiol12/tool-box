@@ -2637,44 +2637,54 @@
 		6BC9136C2E1B992EF374A2EA = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (244F5B2BF40971F565170583, DCA88F2AAED1BB97DB592889, 9133CE6D6D8D350C3740A829, F529B204DB9539071866952D, 0F8F951A441586AF23362603, 9ECA9614DDD97C06A514E495, 49C473CBEF81B710EA03D659, F927964F6454A868572C9404, EDE86C5FC215E2ED09FFF786, EB0C6A6FCA86EF51889087A4); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 /* Begin XCBuildConfiguration section */
-		765E6C4E5A890C96F6AB9A03 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO;
+		765E6C4E5A890C96F6AB9A03 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_NO_COMMON_BLOCKS = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
-				HEADER_SEARCH_PATHS = ("$(SRCROOT)/kexploit" "$(SRCROOT)/kexploit/pe" "$(SRCROOT)/kexploit/TaskRop" "$(SRCROOT)/kexploit/terminus_runtime" "$(SRCROOT)/Zebra" "$(SRCROOT)/Zebra/Headers" "$(SRCROOT)/Zebra/Headers/SDWebImage" "$(SRCROOT)/Zebra/Parsel" "$(SRCROOT)/Zebra/Extensions" "$(SRCROOT)/Zebra/Database" "$(SRCROOT)/Zebra/Downloads" "$(SRCROOT)/Zebra/Console" "$(SRCROOT)/Zebra/Queue" "$(SRCROOT)/Zebra/Theme" "$(SRCROOT)/Zebra/Tabs" "$(SRCROOT)/Zebra/Tabs/Home" "$(SRCROOT)/Zebra/Tabs/Sources" "$(SRCROOT)/Zebra/Tabs/Packages" "$(SRCROOT)/Zebra/Tabs/Search" "$(SRCROOT)/Zebra/Tabs/Changes" "$(SRCROOT)/Zebra/JSONParsing" "$(SRCROOT)/Zebra/Keychain" "$(SRCROOT)/Bridge" "$(SRCROOT)/Hooking" "$(SRCROOT)/tweaks" "$(SRCROOT)/Core" "$(SRCROOT)/Core/cyanide_home");
-				GCC_PREPROCESSOR_DEFINITIONS = ("INSTALL_PREFIX=\"/var/jb\"", "DEB_ARCH=\"iphoneos-arm64\"");
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/kexploit", "$(SRCROOT)/kexploit/pe", "$(SRCROOT)/kexploit/TaskRop", "$(SRCROOT)/kexploit/terminus_runtime", "$(SRCROOT)/Zebra", "$(SRCROOT)/Zebra/Headers", "$(SRCROOT)/Zebra/Headers/SDWebImage", "$(SRCROOT)/Zebra/Parsel", "$(SRCROOT)/Zebra/Extensions", "$(SRCROOT)/Zebra/Database", "$(SRCROOT)/Zebra/Downloads", "$(SRCROOT)/Zebra/Console", "$(SRCROOT)/Zebra/Queue", "$(SRCROOT)/Zebra/Theme", "$(SRCROOT)/Zebra/Tabs", "$(SRCROOT)/Zebra/Tabs/Home", "$(SRCROOT)/Zebra/Tabs/Sources", "$(SRCROOT)/Zebra/Tabs/Packages", "$(SRCROOT)/Zebra/Tabs/Search", "$(SRCROOT)/Zebra/Tabs/Changes", "$(SRCROOT)/Zebra/JSONParsing", "$(SRCROOT)/Zebra/Keychain", "$(SRCROOT)/Bridge", "$(SRCROOT)/Hooking", "$(SRCROOT)/tweaks", "$(SRCROOT)/Core", "$(SRCROOT)/Core/cyanide_home",
+				);
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)", "INSTALL_PREFIX=\"/var/jb\"", "DEB_ARCH=\"iphoneos-arm64\"");
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-			}; name = Debug; };
-		A0E17C00052082C237FD3700 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO;
+			};
+			name = Debug;
+		};
+		A0E17C00052082C237FD3700 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES;
-				GCC_NO_COMMON_BLOCKS = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
-				HEADER_SEARCH_PATHS = ("$(SRCROOT)/kexploit" "$(SRCROOT)/kexploit/pe" "$(SRCROOT)/kexploit/TaskRop" "$(SRCROOT)/kexploit/terminus_runtime" "$(SRCROOT)/Zebra" "$(SRCROOT)/Zebra/Headers" "$(SRCROOT)/Zebra/Headers/SDWebImage" "$(SRCROOT)/Zebra/Parsel" "$(SRCROOT)/Zebra/Extensions" "$(SRCROOT)/Zebra/Database" "$(SRCROOT)/Zebra/Downloads" "$(SRCROOT)/Zebra/Console" "$(SRCROOT)/Zebra/Queue" "$(SRCROOT)/Zebra/Theme" "$(SRCROOT)/Zebra/Tabs" "$(SRCROOT)/Zebra/Tabs/Home" "$(SRCROOT)/Zebra/Tabs/Sources" "$(SRCROOT)/Zebra/Tabs/Packages" "$(SRCROOT)/Zebra/Tabs/Search" "$(SRCROOT)/Zebra/Tabs/Changes" "$(SRCROOT)/Zebra/JSONParsing" "$(SRCROOT)/Zebra/Keychain" "$(SRCROOT)/Bridge" "$(SRCROOT)/Hooking" "$(SRCROOT)/tweaks" "$(SRCROOT)/Core" "$(SRCROOT)/Core/cyanide_home");
-				GCC_PREPROCESSOR_DEFINITIONS = ("INSTALL_PREFIX=\"/var/jb\"", "DEB_ARCH=\"iphoneos-arm64\"");
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/kexploit", "$(SRCROOT)/kexploit/pe", "$(SRCROOT)/kexploit/TaskRop", "$(SRCROOT)/kexploit/terminus_runtime", "$(SRCROOT)/Zebra", "$(SRCROOT)/Zebra/Headers", "$(SRCROOT)/Zebra/Headers/SDWebImage", "$(SRCROOT)/Zebra/Parsel", "$(SRCROOT)/Zebra/Extensions", "$(SRCROOT)/Zebra/Database", "$(SRCROOT)/Zebra/Downloads", "$(SRCROOT)/Zebra/Console", "$(SRCROOT)/Zebra/Queue", "$(SRCROOT)/Zebra/Theme", "$(SRCROOT)/Zebra/Tabs", "$(SRCROOT)/Zebra/Tabs/Home", "$(SRCROOT)/Zebra/Tabs/Sources", "$(SRCROOT)/Zebra/Tabs/Packages", "$(SRCROOT)/Zebra/Tabs/Search", "$(SRCROOT)/Zebra/Tabs/Changes", "$(SRCROOT)/Zebra/JSONParsing", "$(SRCROOT)/Zebra/Keychain", "$(SRCROOT)/Bridge", "$(SRCROOT)/Hooking", "$(SRCROOT)/tweaks", "$(SRCROOT)/Core", "$(SRCROOT)/Core/cyanide_home",
+				);
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				GCC_OPTIMIZATION_LEVEL = s;
@@ -2682,8 +2692,13 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
-			}; name = Release; };
-		7C21F0844113CDD4662725DC = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_ENTITLEMENTS = "Config/toolbox.entitlements";
+			};
+			name = Release;
+		};
+		7C21F0844113CDD4662725DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Config/toolbox.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -2691,15 +2706,20 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");
 				PRODUCT_BUNDLE_IDENTIFIER = "com.rdiol12.toolbox";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Bridge/Toolbox-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				OTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");
-			}; name = Debug; };
-		8321DD27710303BE5F353AE7 = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_ENTITLEMENTS = "Config/toolbox.entitlements";
+			};
+			name = Debug;
+		};
+		8321DD27710303BE5F353AE7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Config/toolbox.entitlements";
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -2707,14 +2727,16 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MARKETING_VERSION = 1.0.0;
+				OTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");
 				PRODUCT_BUNDLE_IDENTIFIER = "com.rdiol12.toolbox";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Bridge/Toolbox-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				OTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");
-			}; name = Release; };
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 /* Begin XCConfigurationList section */
 		7F24F0F3C417AD47D43A1C0F = { isa = XCConfigurationList; buildConfigurations = (765E6C4E5A890C96F6AB9A03, A0E17C00052082C237FD3700); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };

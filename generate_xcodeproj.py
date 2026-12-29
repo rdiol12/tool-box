@@ -252,45 +252,75 @@ def gen_project(root):
     w(f'\t\t{frameworks_phase} = {{ isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ({fw_build_ids}); runOnlyForDeploymentPostprocessing = 0; }};')
     w('/* End PBXFrameworksBuildPhase section */')
 
-    # Build settings
-    hsp = ' '.join(HEADER_SEARCH_PATHS)
-    common_project = f'''ALWAYS_SEARCH_USER_PATHS = NO;
-\t\t\t\tCLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-\t\t\t\tCLANG_ENABLE_MODULES = YES;
-\t\t\t\tCLANG_ENABLE_OBJC_ARC = YES;
-\t\t\t\tCOPY_PHASE_STRIP = NO;
-\t\t\t\tENABLE_STRICT_OBJC_MSGSEND = YES;
-\t\t\t\tGCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-\t\t\t\tGCC_WARN_ABOUT_RETURN_TYPE = YES;
-\t\t\t\tGCC_NO_COMMON_BLOCKS = YES;
-\t\t\t\tCLANG_WARN_UNREACHABLE_CODE = YES;
-\t\t\t\tCLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};
-\t\t\t\tSDKROOT = iphoneos;
-\t\t\t\tHEADER_SEARCH_PATHS = ({hsp});
-\t\t\t\tGCC_PREPROCESSOR_DEFINITIONS = ("INSTALL_PREFIX=\\\"/var/jb\\\"", "DEB_ARCH=\\\"iphoneos-arm64\\\"");'''
+    # Build settings — must be properly formatted multi-line plist
+    hsp_items = ', '.join(HEADER_SEARCH_PATHS)
 
-    common_target = f'''CODE_SIGN_ENTITLEMENTS = "{ENTITLEMENTS}";
-\t\t\t\tCODE_SIGN_STYLE = Manual;
-\t\t\t\tCURRENT_PROJECT_VERSION = 1;
-\t\t\t\tGENERATE_INFOPLIST_FILE = NO;
-\t\t\t\tINFOPLIST_FILE = Info.plist;
-\t\t\t\tIPHONEOS_DEPLOYMENT_TARGET = {DEPLOY_TARGET};
-\t\t\t\tLD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-\t\t\t\tMARKETING_VERSION = 1.0.0;
-\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "{BUNDLE_ID}";
-\t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
-\t\t\t\tSWIFT_EMIT_LOC_STRINGS = YES;
-\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER = "{BRIDGING_HEADER}";
-\t\t\t\tSWIFT_VERSION = 5.0;
-\t\t\t\tTARGETED_DEVICE_FAMILY = "1,2";
-\t\t\t\tOTHER_LDFLAGS = ("-lsqlite3", "-lz", "-lbz2", "-lcompression");'''
+    def write_config(cid, name, settings):
+        w(f'\t\t{cid} /* {name} */ = {{')
+        w(f'\t\t\tisa = XCBuildConfiguration;')
+        w(f'\t\t\tbuildSettings = {{')
+        for k, v in settings:
+            w(f'\t\t\t\t{k} = {v};')
+        w(f'\t\t\t}};')
+        w(f'\t\t\tname = {name};')
+        w(f'\t\t}};')
+
+    proj_common = [
+        ('ALWAYS_SEARCH_USER_PATHS', 'NO'),
+        ('CLANG_CXX_LANGUAGE_STANDARD', '"gnu++20"'),
+        ('CLANG_ENABLE_MODULES', 'YES'),
+        ('CLANG_ENABLE_OBJC_ARC', 'YES'),
+        ('CLANG_WARN_UNREACHABLE_CODE', 'YES'),
+        ('CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF', 'YES'),
+        ('COPY_PHASE_STRIP', 'NO'),
+        ('ENABLE_STRICT_OBJC_MSGSEND', 'YES'),
+        ('GCC_NO_COMMON_BLOCKS', 'YES'),
+        ('GCC_WARN_ABOUT_RETURN_TYPE', 'YES'),
+        ('GCC_WARN_UNINITIALIZED_AUTOS', 'YES_AGGRESSIVE'),
+        ('IPHONEOS_DEPLOYMENT_TARGET', DEPLOY_TARGET),
+        ('SDKROOT', 'iphoneos'),
+        ('HEADER_SEARCH_PATHS', f'(\n\t\t\t\t\t{hsp_items},\n\t\t\t\t)'),
+    ]
+
+    tgt_common = [
+        ('CODE_SIGN_ENTITLEMENTS', f'"{ENTITLEMENTS}"'),
+        ('CODE_SIGN_STYLE', 'Manual'),
+        ('CURRENT_PROJECT_VERSION', '1'),
+        ('GENERATE_INFOPLIST_FILE', 'NO'),
+        ('INFOPLIST_FILE', 'Info.plist'),
+        ('IPHONEOS_DEPLOYMENT_TARGET', DEPLOY_TARGET),
+        ('LD_RUNPATH_SEARCH_PATHS', '"$(inherited) @executable_path/Frameworks"'),
+        ('MARKETING_VERSION', '1.0.0'),
+        ('OTHER_LDFLAGS', '("-lsqlite3", "-lz", "-lbz2", "-lcompression")'),
+        ('PRODUCT_BUNDLE_IDENTIFIER', f'"{BUNDLE_ID}"'),
+        ('PRODUCT_NAME', '"$(TARGET_NAME)"'),
+        ('SWIFT_EMIT_LOC_STRINGS', 'YES'),
+        ('SWIFT_OBJC_BRIDGING_HEADER', f'"{BRIDGING_HEADER}"'),
+        ('SWIFT_VERSION', '5.0'),
+        ('TARGETED_DEVICE_FAMILY', '"1,2"'),
+    ]
 
     w('/* Begin XCBuildConfiguration section */')
-    w(f'\t\t{debug_proj} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_project}\n\t\t\t\tDEBUG_INFORMATION_FORMAT = dwarf;\n\t\t\t\tGCC_OPTIMIZATION_LEVEL = 0;\n\t\t\t\tGCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)", "INSTALL_PREFIX=\\\"/var/jb\\\"", "DEB_ARCH=\\\"iphoneos-arm64\\\"");\n\t\t\t\tMTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;\n\t\t\t\tONLY_ACTIVE_ARCH = YES;\n\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t}}; name = Debug; }};')
-    w(f'\t\t{release_proj} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_project}\n\t\t\t\tDEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";\n\t\t\t\tENABLE_NS_ASSERTIONS = NO;\n\t\t\t\tGCC_OPTIMIZATION_LEVEL = s;\n\t\t\t\tMTL_ENABLE_DEBUG_INFO = NO;\n\t\t\t\tSWIFT_COMPILATION_MODE = wholemodule;\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-O";\n\t\t\t\tVALIDATE_PRODUCT = YES;\n\t\t\t}}; name = Release; }};')
-    w(f'\t\t{debug_tgt} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_target}\n\t\t\t}}; name = Debug; }};')
-    w(f'\t\t{release_tgt} = {{ isa = XCBuildConfiguration; buildSettings = {{ {common_target}\n\t\t\t}}; name = Release; }};')
+    write_config(debug_proj, 'Debug', proj_common + [
+        ('DEBUG_INFORMATION_FORMAT', 'dwarf'),
+        ('GCC_OPTIMIZATION_LEVEL', '0'),
+        ('GCC_PREPROCESSOR_DEFINITIONS', '("DEBUG=1", "$(inherited)")'),
+        ('MTL_ENABLE_DEBUG_INFO', 'INCLUDE_SOURCE'),
+        ('ONLY_ACTIVE_ARCH', 'YES'),
+        ('SWIFT_ACTIVE_COMPILATION_CONDITIONS', 'DEBUG'),
+        ('SWIFT_OPTIMIZATION_LEVEL', '"-Onone"'),
+    ])
+    write_config(release_proj, 'Release', proj_common + [
+        ('DEBUG_INFORMATION_FORMAT', '"dwarf-with-dsym"'),
+        ('ENABLE_NS_ASSERTIONS', 'NO'),
+        ('GCC_OPTIMIZATION_LEVEL', 's'),
+        ('MTL_ENABLE_DEBUG_INFO', 'NO'),
+        ('SWIFT_COMPILATION_MODE', 'wholemodule'),
+        ('SWIFT_OPTIMIZATION_LEVEL', '"-O"'),
+        ('VALIDATE_PRODUCT', 'YES'),
+    ])
+    write_config(debug_tgt, 'Debug', tgt_common)
+    write_config(release_tgt, 'Release', tgt_common)
     w('/* End XCBuildConfiguration section */')
 
     w('/* Begin XCConfigurationList section */')
