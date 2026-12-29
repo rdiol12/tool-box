@@ -56,6 +56,10 @@ void cy_resume_external_proc(void);
 void cy_stop_all_status_overlays(void);
 #import "TweakLoader.h"
 
+// KRWBridge.h extras not in kexploit/krw_bridge.h
+int ds_remotecall_init(void);
+void ds_remotecall_fini(void);
+
 // ---- Helpers ----
 #import <zlib.h>
 
