@@ -257,7 +257,7 @@ final class JailbreakManager: ObservableObject {
         appendLog("\(success ? "✓" : "✗") \(name): \(detail)")
     }
 
-    private func appendLog(_ msg: String) {
+    func appendLog(_ msg: String) {
         let entry = "[\(DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium))] \(msg)"
         DispatchQueue.main.async { self.log.append(entry) }
         NSLog("[JailbreakManager] %@", msg)
