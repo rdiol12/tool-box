@@ -1,5 +1,5 @@
 import SwiftUI
-import TweakCore
+
 
 struct LaraLoaderCapabilities: View {
     @ObservedObject var session: LoaderSession

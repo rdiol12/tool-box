@@ -104,8 +104,15 @@
 		142686E1770E3EF65AC87FA0 = {isa = PBXBuildFile; fileRef = F5AD8C5BFE1DB0751B7FF6CD; };
 		EDC101C7CCE05599B66624AB = {isa = PBXBuildFile; fileRef = AD360C44748070743032CD64; };
 		9B9732693C28EEFB827A00FC = {isa = PBXBuildFile; fileRef = 40793D4DCDF3F1F0A70AC4AA; };
+		F258D978664C26EC733866CD = {isa = PBXBuildFile; fileRef = 652D947727D22925EDAD9B4C; };
+		1AB7B3EC55DA1C6CE74BD0D6 = {isa = PBXBuildFile; fileRef = DC04E6844456AC97B40B382B; };
 		DB18068810B0FB550C45FD43 = {isa = PBXBuildFile; fileRef = 98984F92F49B7B501553DB9D; };
 		1D10F4F3D8FDF7E79221CA4C = {isa = PBXBuildFile; fileRef = 2A66DDEE6D8542BFA1BCB03D; };
+		E5186CD12087120A41A4447D = {isa = PBXBuildFile; fileRef = A9125C77DD69495B0FE66C03; };
+		D2CA09263FAF7B7EE88A8B40 = {isa = PBXBuildFile; fileRef = 07FF756EB96EDDE1DDA013C9; };
+		84F7322527335D2CBD871A30 = {isa = PBXBuildFile; fileRef = E4D2C20C46758FFDD6DC2E5B; };
+		E852D38A63DA98BC1356F5CA = {isa = PBXBuildFile; fileRef = 45C55B45D91E9B04C82172E4; };
+		E45D06BAC9BE373D22B784A2 = {isa = PBXBuildFile; fileRef = 058F0295C9163E50DDE234A6; };
 		7291E424A1CC18013139CF60 = {isa = PBXBuildFile; fileRef = 9710ACC6C4DF86C898F9A4EC; };
 		64751221CF55E225395BE6F6 = {isa = PBXBuildFile; fileRef = 328E315BC5E42ACF5A20C268; };
 		8BBC6ACF946E77ABB618C8EE = {isa = PBXBuildFile; fileRef = 84959224C2F050893F15265F; };
@@ -718,8 +725,15 @@
 		F5AD8C5BFE1DB0751B7FF6CD = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ShowHiddenIconsView.swift"; path = "Features/LaraTweaks/ShowHiddenIconsView.swift"; sourceTree = SOURCE_ROOT; };
 		AD360C44748070743032CD64 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SystemColor.swift"; path = "Features/LaraTweaks/SystemColor.swift"; sourceTree = SOURCE_ROOT; };
 		40793D4DCDF3F1F0A70AC4AA = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ToolsView.swift"; path = "Features/LaraTweaks/ToolsView.swift"; sourceTree = SOURCE_ROOT; };
+		652D947727D22925EDAD9B4C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Controls.swift"; path = "Features/LaraTweaks/TweakLoader/Controls.swift"; sourceTree = SOURCE_ROOT; };
+		DC04E6844456AC97B40B382B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "HomePreview.swift"; path = "Features/LaraTweaks/TweakLoader/HomePreview.swift"; sourceTree = SOURCE_ROOT; };
 		98984F92F49B7B501553DB9D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LaraLoaderCapabilities.swift"; path = "Features/LaraTweaks/TweakLoader/LaraLoaderCapabilities.swift"; sourceTree = SOURCE_ROOT; };
 		2A66DDEE6D8542BFA1BCB03D = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LaraLoaderScreen.swift"; path = "Features/LaraTweaks/TweakLoader/LaraLoaderScreen.swift"; sourceTree = SOURCE_ROOT; };
+		A9125C77DD69495B0FE66C03 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "LoaderView.swift"; path = "Features/LaraTweaks/TweakLoader/LoaderView.swift"; sourceTree = SOURCE_ROOT; };
+		07FF756EB96EDDE1DDA013C9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Recipe.swift"; path = "Features/LaraTweaks/TweakLoader/Recipe.swift"; sourceTree = SOURCE_ROOT; };
+		E4D2C20C46758FFDD6DC2E5B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Session.swift"; path = "Features/LaraTweaks/TweakLoader/Session.swift"; sourceTree = SOURCE_ROOT; };
+		45C55B45D91E9B04C82172E4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SnowBoard.swift"; path = "Features/LaraTweaks/TweakLoader/SnowBoard.swift"; sourceTree = SOURCE_ROOT; };
+		058F0295C9163E50DDE234A6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Transfer.swift"; path = "Features/LaraTweaks/TweakLoader/Transfer.swift"; sourceTree = SOURCE_ROOT; };
 		9710ACC6C4DF86C898F9A4EC = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TweaksView.swift"; path = "Features/LaraTweaks/TweaksView.swift"; sourceTree = SOURCE_ROOT; };
 		328E315BC5E42ACF5A20C268 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "VarCleanView.swift"; path = "Features/LaraTweaks/VarCleanView.swift"; sourceTree = SOURCE_ROOT; };
 		84959224C2F050893F15265F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WhitelistView.swift"; path = "Features/LaraTweaks/WhitelistView.swift"; sourceTree = SOURCE_ROOT; };
@@ -1523,8 +1537,15 @@
 			F5AD8C5BFE1DB0751B7FF6CD,
 			AD360C44748070743032CD64,
 			40793D4DCDF3F1F0A70AC4AA,
+			652D947727D22925EDAD9B4C,
+			DC04E6844456AC97B40B382B,
 			98984F92F49B7B501553DB9D,
 			2A66DDEE6D8542BFA1BCB03D,
+			A9125C77DD69495B0FE66C03,
+			07FF756EB96EDDE1DDA013C9,
+			E4D2C20C46758FFDD6DC2E5B,
+			45C55B45D91E9B04C82172E4,
+			058F0295C9163E50DDE234A6,
 			9710ACC6C4DF86C898F9A4EC,
 			328E315BC5E42ACF5A20C268,
 			84959224C2F050893F15265F,
@@ -2220,8 +2241,15 @@
 			142686E1770E3EF65AC87FA0,
 			EDC101C7CCE05599B66624AB,
 			9B9732693C28EEFB827A00FC,
+			F258D978664C26EC733866CD,
+			1AB7B3EC55DA1C6CE74BD0D6,
 			DB18068810B0FB550C45FD43,
 			1D10F4F3D8FDF7E79221CA4C,
+			E5186CD12087120A41A4447D,
+			D2CA09263FAF7B7EE88A8B40,
+			84F7322527335D2CBD871A30,
+			E852D38A63DA98BC1356F5CA,
+			E45D06BAC9BE373D22B784A2,
 			7291E424A1CC18013139CF60,
 			64751221CF55E225395BE6F6,
 			8BBC6ACF946E77ABB618C8EE,

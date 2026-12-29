@@ -1,18 +1,18 @@
 import Combine
 import SwiftUI
-import TweakCore
-import TweakUI
+
+
 
 /// Uses the Tweaks tab's existing navigation stack. The session owns its host
 /// and survives sheet presentation without a global manager or app entry point.
 struct LaraLoaderScreen: View {
-    @State private var session: TweakCore.LoaderSession?
+    @State private var session: LoaderSession?
     @State private var error: String?
 
     var body: some View {
         Group {
             if let session {
-                TweakUI.TweakLoaderView(session: session) {
+                TweakLoaderView(session: session) {
                     LaraLoaderCapabilities(session: session, copyIcons: LaraTweakHost.copyIcons)
                 }
             } else if let error {
@@ -37,7 +37,7 @@ struct LaraLoaderScreen: View {
         do {
             let directory = URL.applicationSupportDirectory.appendingPathComponent("TweakLoader")
             let host = LaraTweakHost(runner: LaraSpringBoard(mgr: .shared))
-            session = try TweakCore.LoaderSession(host: host, directory: directory)
+            session = try LoaderSession(host: host, directory: directory)
             error = nil
         } catch {
             self.error = error.localizedDescription
