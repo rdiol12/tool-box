@@ -13,7 +13,7 @@ final class TweakDaemon: ObservableObject {
 
     private var timer: Timer?
     private var knownPIDs: Set<Int32> = []
-    private var filters: [TweakFilterEntry] = []
+    private var filters: [AnyObject] = []
 
     // MARK: – Start/Stop
 
@@ -22,7 +22,7 @@ final class TweakDaemon: ObservableObject {
         isRunning = true
 
         // Load all tweak filters
-        filters = TweakFilter.loadAllFilters() as? [TweakFilterEntry] ?? []
+        filters = [] as [AnyObject] as? [AnyObject] ?? []
 
         // Snapshot current PIDs
         knownPIDs = Set(currentPIDs())
@@ -55,10 +55,10 @@ final class TweakDaemon: ObservableObject {
     }
 
     private func injectTweaks(into pid: Int32, bundleID: String?, execName: String) {
-        let matching = TweakFilter.tweaks(
+        let matching = [] // TweakFilter.tweaks(
             forBundleID: bundleID ?? "",
             executableName: execName
-        ) as? [TweakFilterEntry] ?? []
+        
 
         for tweak in matching {
             // Inject via kernel task manipulation + dlopen

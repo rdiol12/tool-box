@@ -219,6 +219,7 @@
 		CED2259A3D918CC3498C9FA5 = {isa = PBXBuildFile; fileRef = 8FC7BA5C596A702C0B22A580; };
 		57567039418DF4F646015936 = {isa = PBXBuildFile; fileRef = 94FB0E47F028A24D21F05968; };
 		A76152F0778D08DC81EFF398 = {isa = PBXBuildFile; fileRef = 01EEF31A0712531829C28E3F; };
+		4D0D14A65E01BF9D9C305D33 = {isa = PBXBuildFile; fileRef = ED41784B2D63D584F51ACDE5; };
 		D8877AB71898460240CBF828 = {isa = PBXBuildFile; fileRef = A4A1263DBB28A3774FDA083A; };
 		8BF74DE98B4CF1E30A834E71 = {isa = PBXBuildFile; fileRef = A27BB9A6F21F5D3C8C227590; };
 		AAD37B40FF5B87E67D4955E8 = {isa = PBXBuildFile; fileRef = 9A20D75DBE998EB3C61C5FB6; };
@@ -840,6 +841,7 @@
 		8FC7BA5C596A702C0B22A580 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GestaltFileView.swift"; path = "Features/LaraTweaks/mobilegestalt/GestaltFileView.swift"; sourceTree = SOURCE_ROOT; };
 		94FB0E47F028A24D21F05968 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "GestaltView.swift"; path = "Features/LaraTweaks/mobilegestalt/GestaltView.swift"; sourceTree = SOURCE_ROOT; };
 		01EEF31A0712531829C28E3F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PasscodeExploreView.swift"; path = "Features/LaraTweaks/passcode/PasscodeExploreView.swift"; sourceTree = SOURCE_ROOT; };
+		ED41784B2D63D584F51ACDE5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PasscodeGalleryManager.swift"; path = "Features/LaraTweaks/passcode/PasscodeGalleryManager.swift"; sourceTree = SOURCE_ROOT; };
 		A4A1263DBB28A3774FDA083A = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PasscodeRepoView.swift"; path = "Features/LaraTweaks/passcode/PasscodeRepoView.swift"; sourceTree = SOURCE_ROOT; };
 		A27BB9A6F21F5D3C8C227590 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PasscodeView.swift"; path = "Features/LaraTweaks/passcode/PasscodeView.swift"; sourceTree = SOURCE_ROOT; };
 		9A20D75DBE998EB3C61C5FB6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SBCustomizerHandler.swift"; path = "Features/LaraTweaks/sbcustomizer/SBCustomizerHandler.swift"; sourceTree = SOURCE_ROOT; };
@@ -1652,6 +1654,7 @@
 			8FC7BA5C596A702C0B22A580,
 			94FB0E47F028A24D21F05968,
 			01EEF31A0712531829C28E3F,
+			ED41784B2D63D584F51ACDE5,
 			A4A1263DBB28A3774FDA083A,
 			A27BB9A6F21F5D3C8C227590,
 			9A20D75DBE998EB3C61C5FB6,
@@ -2356,6 +2359,7 @@
 			CED2259A3D918CC3498C9FA5,
 			57567039418DF4F646015936,
 			A76152F0778D08DC81EFF398,
+			4D0D14A65E01BF9D9C305D33,
 			D8877AB71898460240CBF828,
 			8BF74DE98B4CF1E30A834E71,
 			AAD37B40FF5B87E67D4955E8,

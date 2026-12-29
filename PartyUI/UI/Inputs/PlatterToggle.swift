@@ -57,7 +57,7 @@ public struct PlatterToggle: View {
                     }
                 }
             }
-            .buttonStyle(TranslucentButtonStyle())
+            .buttonStyle(BorderlessButtonStyle())
         }
     }
 }
