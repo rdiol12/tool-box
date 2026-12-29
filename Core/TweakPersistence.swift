@@ -83,6 +83,10 @@ final class TweakPersistence: ObservableObject {
 
     func restoreAfterExploit() {
         guard ExploitManager.shared.isReady else { return }
+        guard SafeMode.shared.shouldAllowInjection() else {
+            log("Safe Mode active — skipping auto-restore")
+            return
+        }
         restoreLog = []
         restoredCount = 0
 

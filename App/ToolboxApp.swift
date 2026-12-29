@@ -26,6 +26,7 @@ struct ToolboxApp: App {
         guard tweakPersistence.restoredCount == 0 else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             tweakPersistence.restoreAfterExploit()
+            RespringMonitor.shared.start()
         }
     }
 }

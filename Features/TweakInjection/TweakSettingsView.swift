@@ -5,6 +5,7 @@ import UIKit
 
 struct TweakSettingsView: View {
     @StateObject private var vm = TweakSettingsVM()
+    @ObservedObject private var safeMode = SafeMode.shared
     @State private var searchText = ""
 
     private var filtered: [TweakSettingsVM.TweakEntry] {
@@ -18,6 +19,28 @@ struct TweakSettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                if safeMode.isActive {
+                    Section {
+                        HStack(spacing: 10) {
+                            Image(systemName: "exclamationmark.shield.fill")
+                                .foregroundColor(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Safe Mode Active")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(.orange)
+                                Text("Tweak injection disabled due to repeated crashes")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            Spacer()
+                            Button("Exit") { safeMode.deactivate() }
+                                .buttonStyle(.borderedProminent)
+                                .tint(.orange)
+                                .controlSize(.small)
+                        }
+                    }
+                }
+
                 if vm.entries.isEmpty {
                     Section {
                         VStack(spacing: 16) {

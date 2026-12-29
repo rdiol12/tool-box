@@ -28,6 +28,10 @@ final class TweakDaemon: ObservableObject {
     // MARK: – Start/Stop
 
     func start() {
+        guard SafeMode.shared.shouldAllowInjection() else {
+            NSLog("[TweakDaemon] Safe Mode active — not starting")
+            return
+        }
         guard !isRunning, ExploitManager.shared.isReady else { return }
         isRunning = true
 

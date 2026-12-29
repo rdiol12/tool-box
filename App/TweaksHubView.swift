@@ -65,6 +65,8 @@ struct TweaksHubView: View {
                                destination: AnyView(SettingsInjectionView()))
                     FeatureRow(icon: "arrow.clockwise.circle", title: "Persistence", subtitle: "Auto-restore tweaks after respring/reboot",
                                destination: AnyView(PersistenceSettingsView()))
+                    FeatureRow(icon: "shield.checkered", title: "Safe Mode", subtitle: "Crash protection & respring monitor",
+                               destination: AnyView(SafeModeView()))
                     FeatureRow(icon: "shippingbox.fill", title: "Zebra", subtitle: "Package manager (Cydia/Sileo repos)",
                                destination: AnyView(ZebraPackageManagerView()))
                 }
