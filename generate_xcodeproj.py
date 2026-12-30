@@ -14,7 +14,7 @@ SKIP_FILES = {'generate_xcodeproj.py', 'build.sh', 'README.md', 'LICENSE', 'LICE
               'Makefile', 'control', 'crowdin.yml', '.gitignore', '.gitmodules',
               'Zebra/Info.plist', 'Zebra/ZBAppDelegate.h', 'Zebra/ZBAppDelegate.m'}
 
-FRAMEWORKS = ['CoreNFC', 'WebKit', 'SafariServices', 'MessageUI', 'UserNotifications', 'MobileCoreServices']
+FRAMEWORKS = ['CoreNFC', 'WebKit', 'SafariServices', 'MessageUI', 'UserNotifications', 'MobileCoreServices', 'IOKit', 'IOSurface']
 LIBRARIES = ['sqlite3', 'z', 'bz2', 'compression']
 
 HEADER_SEARCH_PATHS = [
