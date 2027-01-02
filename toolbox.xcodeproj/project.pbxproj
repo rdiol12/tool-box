@@ -433,6 +433,7 @@
 		D4437A5CDAE62757B3498AC8 = {isa = PBXBuildFile; fileRef = 93A97FE398E0023863F04F0B; };
 		7B92ABEE998F5C6EC9FE5D50 = {isa = PBXBuildFile; fileRef = 6A1B49D98C147F43304CEEC7; };
 		A9C63259C2E0A660D2279F69 = {isa = PBXBuildFile; fileRef = 769D9E7C064DF95B559E961C; };
+		912591085257F4A42D310DD8 = {isa = PBXBuildFile; fileRef = 206AADDBBAB3FF0B2B07A475; };
 		2CAB1C5520338D51E961D00B = {isa = PBXBuildFile; fileRef = 5D79B0B4D23398A874F1372B; };
 		C37877CDC3613DFD03A8D3E8 = {isa = PBXBuildFile; fileRef = 4CAEEE708D555C91F25674E8; };
 		213B9C87BB1827AC4C0BA27B = {isa = PBXBuildFile; fileRef = 6BFBA7A27C7CF9631E5199AC; };
@@ -1322,6 +1323,7 @@
 		5F11534B07D3E37AB9615C23 = {isa = PBXFileReference; lastKnownFileType = file; name = "f2leak_tpl_h15.hwx"; path = "kexploit/f2leak_tpl_h15.hwx"; sourceTree = SOURCE_ROOT; };
 		34AF7D5C706A49878B53543A = {isa = PBXFileReference; lastKnownFileType = file; name = "f2leak_tpl_h16.hwx"; path = "kexploit/f2leak_tpl_h16.hwx"; sourceTree = SOURCE_ROOT; };
 		6FFD674929E73B066A76DE7D = {isa = PBXFileReference; lastKnownFileType = file; name = "f2leak_tpl_h18.hwx"; path = "kexploit/f2leak_tpl_h18.hwx"; sourceTree = SOURCE_ROOT; };
+		206AADDBBAB3FF0B2B07A475 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "grabkernel2_stub.m"; path = "kexploit/grabkernel2_stub.m"; sourceTree = SOURCE_ROOT; };
 		F2492E71EFB2ED89A015559A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "krw_bridge.h"; path = "kexploit/krw_bridge.h"; sourceTree = SOURCE_ROOT; };
 		5D79B0B4D23398A874F1372B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "krw_bridge.m"; path = "kexploit/krw_bridge.m"; sourceTree = SOURCE_ROOT; };
 		C04211EB0A61AA8BA8026875 = {isa = PBXFileReference; lastKnownFileType = file; name = "leak23.hwx"; path = "kexploit/leak23.hwx"; sourceTree = SOURCE_ROOT; };
@@ -1330,6 +1332,7 @@
 		5AE7FFC539F1379C55548ABF = {isa = PBXFileReference; lastKnownFileType = file; name = "leak23_h15.hwx"; path = "kexploit/leak23_h15.hwx"; sourceTree = SOURCE_ROOT; };
 		F6CF4B5C549F1F82CC74F910 = {isa = PBXFileReference; lastKnownFileType = file; name = "leak23_h16.hwx"; path = "kexploit/leak23_h16.hwx"; sourceTree = SOURCE_ROOT; };
 		0AB01AA8679E845A94A68E1A = {isa = PBXFileReference; lastKnownFileType = file; name = "leak23_h18.hwx"; path = "kexploit/leak23_h18.hwx"; sourceTree = SOURCE_ROOT; };
+		C31B43C18DFFC5CD81DA481D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "libgrabkernel2.h"; path = "kexploit/libgrabkernel2.h"; sourceTree = SOURCE_ROOT; };
 		99C53580EB1EA2D07159FB3C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "libkrw.h"; path = "kexploit/libkrw.h"; sourceTree = SOURCE_ROOT; };
 		4CAEEE708D555C91F25674E8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "libkrw.m"; path = "kexploit/libkrw.m"; sourceTree = SOURCE_ROOT; };
 		1367C1C653E73C7D367CE310 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "offsets.h"; path = "kexploit/offsets.h"; sourceTree = SOURCE_ROOT; };
@@ -2202,6 +2205,7 @@
 			5F11534B07D3E37AB9615C23,
 			34AF7D5C706A49878B53543A,
 			6FFD674929E73B066A76DE7D,
+			206AADDBBAB3FF0B2B07A475,
 			F2492E71EFB2ED89A015559A,
 			5D79B0B4D23398A874F1372B,
 			C04211EB0A61AA8BA8026875,
@@ -2210,6 +2214,7 @@
 			5AE7FFC539F1379C55548ABF,
 			F6CF4B5C549F1F82CC74F910,
 			0AB01AA8679E845A94A68E1A,
+			C31B43C18DFFC5CD81DA481D,
 			99C53580EB1EA2D07159FB3C,
 			4CAEEE708D555C91F25674E8,
 			1367C1C653E73C7D367CE310,
@@ -2715,6 +2720,7 @@
 			D4437A5CDAE62757B3498AC8,
 			7B92ABEE998F5C6EC9FE5D50,
 			A9C63259C2E0A660D2279F69,
+			912591085257F4A42D310DD8,
 			2CAB1C5520338D51E961D00B,
 			C37877CDC3613DFD03A8D3E8,
 			213B9C87BB1827AC4C0BA27B,
