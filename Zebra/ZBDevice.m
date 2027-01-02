@@ -7,6 +7,7 @@
 //
 
 #import "ZBDevice.h"
+#import "ZBDebArch.h"
 #import "ZBSettings.h"
 #import "ZBCommand.h"
 #import "UIColor+GlobalColors.h"

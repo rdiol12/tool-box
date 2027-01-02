@@ -8,6 +8,7 @@
 
 #include "parsel.h"
 #include "dict.h"
+#include "ZBDebArch.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <stdbool.h>

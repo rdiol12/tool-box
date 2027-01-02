@@ -1249,6 +1249,7 @@
 		B4A0D851CD5F7B63C5A9C25A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "ZBTabBarController.m"; path = "Zebra/Tabs/ZBTabBarController.m"; sourceTree = SOURCE_ROOT; };
 		04B7DF69127A69AD403112DD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBThemeManager.h"; path = "Zebra/Theme/ZBThemeManager.h"; sourceTree = SOURCE_ROOT; };
 		0F2DF9DD21374BD76EE515C5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "ZBThemeManager.m"; path = "Zebra/Theme/ZBThemeManager.m"; sourceTree = SOURCE_ROOT; };
+		8B8370EB17B3CA1CCAACBF5C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBDebArch.h"; path = "Zebra/ZBDebArch.h"; sourceTree = SOURCE_ROOT; };
 		2852C1BF327CD6EC3D697D3A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBDevice.h"; path = "Zebra/ZBDevice.h"; sourceTree = SOURCE_ROOT; };
 		9F1351B4ADDC7C47545F9009 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = "ZBDevice.m"; path = "Zebra/ZBDevice.m"; sourceTree = SOURCE_ROOT; };
 		614E0DE9A00615CCB4628582 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ZBLog.h"; path = "Zebra/ZBLog.h"; sourceTree = SOURCE_ROOT; };
@@ -2129,6 +2130,7 @@
 			B4A0D851CD5F7B63C5A9C25A,
 			04B7DF69127A69AD403112DD,
 			0F2DF9DD21374BD76EE515C5,
+			8B8370EB17B3CA1CCAACBF5C,
 			2852C1BF327CD6EC3D697D3A,
 			9F1351B4ADDC7C47545F9009,
 			614E0DE9A00615CCB4628582,
@@ -2874,7 +2876,7 @@
 				);
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "DEB_ARCH=\"iphoneos-arm64\"", "$(inherited)");
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
@@ -2903,7 +2905,6 @@
 				);
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
-				GCC_PREPROCESSOR_DEFINITIONS = ("DEB_ARCH=\"iphoneos-arm64\"", "$(inherited)");
 				GCC_OPTIMIZATION_LEVEL = s;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
