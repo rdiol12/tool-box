@@ -305,7 +305,7 @@ def gen_project(root):
     write_config(debug_proj, 'Debug', proj_common + [
         ('DEBUG_INFORMATION_FORMAT', 'dwarf'),
         ('GCC_OPTIMIZATION_LEVEL', '0'),
-        ('GCC_PREPROCESSOR_DEFINITIONS', '("DEBUG=1", "$(inherited)")'),
+        ('GCC_PREPROCESSOR_DEFINITIONS', '("DEBUG=1", "DEB_ARCH=\\"iphoneos-arm64\\"", "$(inherited)")'),
         ('MTL_ENABLE_DEBUG_INFO', 'INCLUDE_SOURCE'),
         ('ONLY_ACTIVE_ARCH', 'YES'),
         ('SWIFT_ACTIVE_COMPILATION_CONDITIONS', 'DEBUG'),
@@ -314,6 +314,7 @@ def gen_project(root):
     write_config(release_proj, 'Release', proj_common + [
         ('DEBUG_INFORMATION_FORMAT', '"dwarf-with-dsym"'),
         ('ENABLE_NS_ASSERTIONS', 'NO'),
+        ('GCC_PREPROCESSOR_DEFINITIONS', '("DEB_ARCH=\\"iphoneos-arm64\\"", "$(inherited)")'),
         ('GCC_OPTIMIZATION_LEVEL', 's'),
         ('MTL_ENABLE_DEBUG_INFO', 'NO'),
         ('SWIFT_COMPILATION_MODE', 'wholemodule'),
